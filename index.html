@@ -681,12 +681,12 @@ function bookSource(q) {
 
 /* ================= contacts ================= */
 function viewContacts() {
-  var f = S.f, list = S.d.contacts.filter(function (c) { return !c.archived && match(f.cq || '', [c.name, c.school, c.mobile, c.mobile2, c.role, c.email]); })
+  var f = S.f, arch = S.me.role === 'admin' && f.carch, list = S.d.contacts.filter(function (c) { return (arch || !c.archived) && match(f.cq || '', [c.name, c.school, c.mobile, c.mobile2, c.role, c.email]); })
     .sort(function (a, b) { return (a.school || 'ي').localeCompare(b.school || 'ي', 'ar') || a.name.localeCompare(b.name, 'ar'); });
   var shown = list.slice(0, S.limit);
   return pageTop('جهات الاتصال', list.length + ' شخص', '<button class="btn" onclick="exportContacts()">تصدير Excel</button><button class="btn p" onclick="contactModal()">+ جهة اتصال</button>') +
-    '<div class="card pad sec"><input class="in" id="cq" placeholder="بحث بالاسم أو المدرسة أو الرقم" value="' + h(f.cq || '') + '"></div><div class="card scroll"><table class="t cards"><thead><tr><th>الاسم</th><th>المدرسة</th><th>الموبايل</th><th></th></tr></thead><tbody>' +
-    shown.map(function (c) { return '<tr><td><b>' + h(c.name) + '</b><div class="xs muted">' + h(c.role) + '</div></td><td class="small">' + (c.school_id ? '<a href="#" onclick="go(\'school\',{id:\'' + c.school_id + '\'});return false">' + h(c.school) + '</a>' : '<span class="muted">' + (h(c.notes) || '—') + '</span>') + '</td><td>' + phoneLinks(c.mobile) + '</td><td><button class="btn g s" onclick="contactModal(\'' + c.id + '\')">تعديل</button></td></tr>'; }).join('') +
+    '<div class="card pad sec"><input class="in" id="cq" placeholder="بحث بالاسم أو المدرسة أو الرقم" value="' + h(f.cq || '') + '">' + (S.me.role === 'admin' ? '<label class="row small" style="margin-top:8px;gap:6px;cursor:pointer"><input type="checkbox" id="carch"' + (arch ? ' checked' : '') + ' onchange="S.f.carch=this.checked;render()"> اعرض المؤرشف</label>' : '') + '</div><div class="card scroll"><table class="t cards"><thead><tr><th>الاسم</th><th>المدرسة</th><th>الموبايل</th><th></th></tr></thead><tbody>' +
+    shown.map(function (c) { return '<tr><td><b>' + h(c.name) + '</b>' + (c.archived ? ' <span class="chip st-Lost">مؤرشف</span>' : '') + '<div class="xs muted">' + h(c.role) + '</div></td><td class="small">' + (c.school_id ? '<a href="#" onclick="go(\'school\',{id:\'' + c.school_id + '\'});return false">' + h(c.school) + '</a>' : '<span class="muted">' + (h(c.notes) || '—') + '</span>') + '</td><td>' + phoneLinks(c.mobile) + '</td><td><button class="btn g s" onclick="contactModal(\'' + c.id + '\')">تعديل</button></td></tr>'; }).join('') +
     '</tbody></table>' + (list.length ? '' : '<div class="empty">لا توجد نتائج</div>') + '</div>' + (list.length > shown.length ? '<p style="text-align:center"><button class="btn" onclick="S.limit+=200;render()">عرض المزيد (' + (list.length - shown.length) + ')</button></p>' : '');
 }
 AFTER.contacts = function () {
@@ -695,7 +695,7 @@ AFTER.contacts = function () {
 };
 function exportContacts() {
   exportXlsx('جهات الاتصال', ['الاسم', 'الوظيفة', 'المدرسة', 'الموبايل', 'موبايل آخر', 'واتساب', 'البريد', 'ملاحظات', 'آخر تواصل'],
-    S.d.contacts.filter(function (c) { return !c.archived && match(S.f.cq || '', [c.name, c.school, c.mobile, c.mobile2, c.role]); }).map(function (c) { return [c.name, c.role, c.school, c.mobile, c.mobile2, c.whatsapp, c.email, c.notes, c.last_contact]; }));
+    S.d.contacts.filter(function (c) { return (S.me.role === 'admin' && S.f.carch || !c.archived) && match(S.f.cq || '', [c.name, c.school, c.mobile, c.mobile2, c.role]); }).map(function (c) { return [c.name, c.role, c.school, c.mobile, c.mobile2, c.whatsapp, c.email, c.notes, c.last_contact]; }));
 }
 function modal(html) {
   closeModal();
@@ -715,7 +715,7 @@ function contactModal(id, schoolId) {
     '<div class="f"><label class="l" for="c_wa">واتساب (لو مختلف عن الموبايل)</label><input class="in" dir="ltr" inputmode="tel" id="c_wa" value="' + h(c.whatsapp && c.whatsapp !== c.mobile ? c.whatsapp : '') + '"></div>' +
     '<div class="f"><label class="l" for="c_email">البريد</label><input class="in" dir="ltr" type="email" id="c_email" value="' + h(c.email) + '"></div>' +
     '<div class="f"><label class="l" for="c_notes">ملاحظات</label><textarea class="in" id="c_notes">' + h(c.notes) + '</textarea></div>' +
-    '<div class="row"><button class="btn p" id="c_save" onclick="saveContact(\'' + (id || '') + '\')">حفظ</button><button class="btn" onclick="closeModal()">إلغاء</button>' + (id && S.me.role === 'admin' ? '<button class="btn d" style="margin-inline-start:auto" onclick="closeModal();archive(\'Contacts\',\'' + id + '\')">أرشفة</button>' : '') + '</div>');
+    '<div class="row"><button class="btn p" id="c_save" onclick="saveContact(\'' + (id || '') + '\')">حفظ</button><button class="btn" onclick="closeModal()">إلغاء</button>' + (id && S.me.role === 'admin' ? '<button class="btn d" style="margin-inline-start:auto" onclick="closeModal();archive(\'Contacts\',\'' + id + '\'' + (c.archived ? ',true' : '') + ')">' + (c.archived ? 'استرجاع' : 'أرشفة') + '</button>' : '') + '</div>');
   var cs = $('#c_school'); if (sc) { cs.value = sc.name; cs.dataset.id = sc.id; }
   attachPicker('c_school', schoolSource, function () {});
   $('#c_name').focus();
