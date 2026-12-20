@@ -407,8 +407,7 @@ function viewHome() {
   var month = t.slice(0, 7), visitsMonth = d.visits.filter(function (v) { return !v.archived && v.date.slice(0, 7) === month; });
   var following = (by['Visited'] || 0) + (by['Sampling'] || 0) + (by['Negotiating'] || 0);
   var review = schools.filter(function (s) { return s.needs_review; }).length;
-  var quiet = schools.filter(function (s) { return s.status === 'Active Customer' && (!s.last_contact || daysBetween(s.last_contact.slice(0, 10), t) >= 60); })
-    .sort(function (a, b) { return (a.last_contact || '').localeCompare(b.last_contact || ''); });
+  var quiet = quietSchools(t);
   var kpi = function (n, label, onclick, alert) { return '<div class="card kpi' + (alert && n ? ' alert' : '') + '" onclick="' + onclick + '"><b>' + n + '</b><span>' + label + '</span></div>'; };
   var max = Math.max.apply(null, d.statuses.map(function (s) { return by[s] || 0; }).concat([1]));
   var bars = d.statuses.map(function (s) { return '<div style="margin-bottom:8px;cursor:pointer" onclick="S.f.status=\'' + s + '\';S.f.tab=\'all\';go(\'schools\')"><div class="row small"><span>' + h(s) + ' <span class="muted xs">' + STATUS_AR[s] + '</span></span><b style="margin-inline-start:auto">' + (by[s] || 0) + '</b></div><div class="bar"><i style="width:' + Math.round((by[s] || 0) / max * 100) + '%"></i></div></div>'; }).join('');
@@ -424,8 +423,24 @@ function viewHome() {
     '<div class="grid g2"><div class="card sec"><h2>المتابعات المطلوبة<a class="act small" href="#" onclick="go(\'followups\');return false">الكل</a></h2><div class="list">' + (fuRows || '<div class="empty">لا توجد متابعات مستحقة 👌</div>') + '</div></div>' +
     '<div class="card sec"><h2>آخر الزيارات والتواصل<a class="act small" href="#" onclick="go(\'visits\');return false">الكل</a></h2><div class="list">' + (recent.map(visitRow).join('') || '<div class="empty">لم تُسجل زيارات بعد. ابدأ من «+ تسجيل زيارة».</div>') + '</div></div>' +
     '<div class="card sec"><h2>حالات المدارس</h2><div class="pad">' + bars + '</div></div>' +
-    '<div class="card sec"><h2>عملاء بدون تواصل منذ 60 يومًا أو أكثر <span class="chip">' + quiet.length + '</span></h2><div class="list">' +
+    '<div class="card sec"><h2>مدارس بدون تواصل منذ 60 يومًا أو أكثر <span class="chip">' + quiet.length + '</span>' + (quiet.length ? '<button class="btn s act" id="qfBtn" onclick="quietFollowups(this)">اعمل متابعات للكل</button>' : '') + '</h2><div class="list">' +
     (quiet.slice(0, 10).map(function (s) { return '<div class="click row" onclick="go(\'school\',{id:\'' + s.id + '\'})"><span class="b">' + h(s.name) + '</span><span class="muted xs" style="margin-inline-start:auto">' + (s.last_contact ? 'آخر تواصل ' + fd(s.last_contact) : 'لا يوجد تواصل مسجل') + '</span></div>'; }).join('') || '<div class="empty">كل العملاء تم التواصل معهم مؤخرًا</div>') + '</div></div></div>';
+}
+/* Scope of the 60-day list, the button and the morning e-mail: Active Customers, plus any school with a recorded visit. */
+function inScope(s, visited) { return !s.archived && s.org_type !== 'موزع' && (s.status === 'Active Customer' || !!visited[s.id]); }
+function quietSchools(t) {
+  var visited = {}; S.d.visits.forEach(function (v) { if (!v.archived && v.school_id) visited[v.school_id] = 1; });
+  return S.d.schools.filter(function (s) { return inScope(s, visited) && (!s.last_contact || daysBetween(s.last_contact.slice(0, 10), t) >= 60); })
+    .sort(function (a, b) { return (a.last_contact || '').localeCompare(b.last_contact || ''); });
+}
+function quietFollowups(b) {
+  if (!confirm('هيتعمل متابعة بتاريخ بكرة لكل مدرسة في القايمة، ماعدا المدارس اللي عندها متابعة مفتوحة. نكمل؟')) return;
+  busy(b, true);
+  call('quietFollowups', {}).then(function (r) {
+    r.created.forEach(function (f) { S.d.followups.push(f); }); index();
+    toast(r.created.length ? 'اتعمل ' + r.created.length + ' متابعة يوم ' + fd(r.due) + (r.skipped ? '، واتخطينا ' + r.skipped + ' مدرسة عندها متابعة مفتوحة' : '') : 'كل المدارس في القايمة عندها متابعة مفتوحة، ماتعملش حاجة جديدة');
+    render();
+  }).catch(function (e) { busy(b, false); toast(e.message, true); });
 }
 function fuRow(f) {
   var done = f.state !== 'مفتوحة';
@@ -731,7 +746,7 @@ function viewVisitForm() {
     '<div class="f"><label class="l" for="v_notes">التقرير / الملاحظات</label><textarea class="in" id="v_notes" rows="5" placeholder="تفاصيل الزيارة، المنافسين، احتياجات المدرسة…"></textarea></div>' +
     '<div class="f"><label class="l" for="v_files">مرفقات (تقرير PDF أو Word أو صور)</label><input class="in" id="v_files" type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,image/*"><div class="hint">الصور بتتصغر تلقائيًا قبل الرفع. الحد الأقصى 5 ميجابايت للملف.</div></div>' +
     '<div class="grid g3" style="gap:8px"><div class="f"><label class="l" for="v_status">حالة المدرسة بعد التواصل</label><select class="in" id="v_status">' + opts(S.d.statuses.map(function (x) { return [x, x + ' – ' + STATUS_AR[x]]; }), '', 'بدون تغيير' + (s && s.status ? ' (' + s.status + ')' : '')) + '</select></div>' +
-    '<div class="f"><label class="l" for="v_next">موعد التواصل القادم</label><input class="in" type="date" id="v_next" min="' + today() + '"><div class="row xs" style="margin-top:4px">' + [3, 7, 14, 30].map(function (n) { return '<button type="button" class="btn s" onclick="$(\'#v_next\').value=addDays(today(),' + n + ')">بعد ' + n + ' يوم</button>'; }).join('') + '</div></div>' +
+    '<div class="f"><label class="l" for="v_next">موعد التواصل القادم</label><input class="in" type="date" id="v_next" min="' + today() + '"><div class="row xs" style="margin-top:4px">' + [3, 7, 14, 30].map(function (n) { return '<button type="button" class="btn s" onclick="$(\'#v_next\').value=addDays(today(),' + n + ');$(\'#v_next\').dataset.touched=1">بعد ' + n + ' يوم</button>'; }).join('') + '</div></div>' +
     '<div class="f"><label class="l" for="v_fu">المطلوب في المتابعة</label><input class="in" id="v_fu" placeholder="مثال: الاتصال بعد إرسال العينة"></div></div>' +
     '<div class="row"><button class="btn p" id="v_save" onclick="saveVisit()">حفظ</button><button class="btn" onclick="goBack()">إلغاء</button><span id="v_prog" class="small muted"></span></div></div>';
 }
@@ -739,7 +754,35 @@ AFTER.visitNew = function () {
   attachPicker('v_school', schoolSource, function (it) { visitPeople(it.id); });
   var sid = S.p.school; if (sid && X.school[sid]) { var i = $('#v_school'); i.value = X.school[sid].name; i.dataset.id = sid; visitPeople(sid); }
   addVisitBook();
+  var nx = $('#v_next'), fu = $('#v_fu'), mark = function () { this.dataset.touched = 1; };
+  nx.addEventListener('input', mark); nx.addEventListener('change', mark); fu.addEventListener('input', mark);
+  $('#v_date').addEventListener('change', suggestNextDate);
+  ['v_outcome', 'v_status', 'v_channel'].forEach(function (id) { $('#' + id).addEventListener('input', suggestFollowupTitle); $('#' + id).addEventListener('change', suggestFollowupTitle); });
+  $('#v_books').addEventListener('change', suggestFollowupTitle);
+  $('#v_books').addEventListener('click', function () { setTimeout(suggestFollowupTitle, 0); });
+  suggestNextDate();
 };
+/* Suggestion after each visit: next contact one week after the visit date (never before today), and a follow-up task from the visit's result.
+   Both stay suggestions: once the user types in, picks or clears a field, it is left alone. */
+function suggestNextDate() {
+  var nx = $('#v_next'), d = val('v_date');
+  if (nx && !nx.dataset.touched && d) { var n = addDays(d, 7); nx.value = n < today() ? today() : n; }
+  suggestFollowupTitle();
+}
+function suggestFollowupTitle() {
+  var fu = $('#v_fu'); if (!fu || fu.dataset.touched) return;
+  var bo = $$('[data-vb]').filter(function (w) { return $('input', w).value.trim(); }).map(function (w) { return $('select', w).value; });
+  var st = val('v_status'), out = val('v_outcome'), has = function (x) { return bo.indexOf(x) >= 0; }, t;
+  if (has('اختارته المدرسة')) t = 'تأكيد الطلب والكميات مع المدرسة';
+  else if (has('تركنا عينة') || st === 'Sampling') t = 'الاتصال لمعرفة رأيهم في العينة';
+  else if (has('مهتمون')) t = 'إرسال عرض ومتابعة اهتمامهم';
+  else if (has('مؤجل')) t = 'إعادة التواصل بخصوص القرار المؤجل';
+  else if (has('رفضته المدرسة')) t = 'معرفة سبب الرفض وعرض بديل';
+  else if (st === 'Negotiating') t = 'متابعة التفاوض';
+  else if (out) t = 'متابعة: ' + out;
+  else t = 'متابعة بعد ال' + (val('v_channel') || 'زيارة');
+  fu.value = t;
+}
 function visitPeople(sid) {
   var box = $('#v_people_box'), cs = X.contactsBy[sid] || [];
   box.innerHTML = cs.length ? cs.map(function (c) { return '<label class="chip" style="font-weight:500"><input type="checkbox" name="vp" value="' + h(c.name) + '"> ' + h(c.name) + '</label>'; }).join('') : '<span class="muted xs">لا توجد جهات اتصال مسجلة لهذه المدرسة</span>';
