@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Redsea Connect</title>
+<meta name="description" content="Redsea Connect – متابعة المدارس والزيارات لـ Red Sea Bookstores">
+<meta name="theme-color" content="#1F5AA8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Redsea Connect"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+:root{--b9:#0f2a4f;--b8:#163c6f;--b7:#1a4a8a;--b6:#1f5aa8;--b5:#2f6ec4;--b1:#d9e6f7;--b0:#eef4fc;--ink:#0f1b2d;--mut:#55657a;--line:#e3e8ef;--bg:#f5f7fa;--ok:#15803d;--warn:#b45309;--bad:#b91c1c;--gold:#bc9e5c}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "IBM Plex Sans Arabic",Tahoma,sans-serif}
+body{direction:rtl}
+a{color:var(--b6);text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit}
+.hide{display:none!important}
+/* layout */
+.app{display:flex;min-height:100vh}
+.side{width:236px;background:var(--b9);color:#dbe6f5;position:sticky;top:0;height:100vh;padding:16px 12px;display:flex;flex-direction:column;gap:4px;flex-shrink:0}
+.brand{display:flex;align-items:center;gap:10px;padding:6px 8px 16px}
+.brand img{width:38px;height:38px;border-radius:8px;background:#fff;padding:3px}
+.brand b{display:block;color:#fff;font-size:16px}.brand small{color:#9fb5d3;font-size:12px}
+.nav{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;color:#dbe6f5;cursor:pointer;border:0;background:none;width:100%;text-align:right}
+.nav:hover{background:#1b3a63}.nav.on{background:var(--b6);color:#fff}
+.nav .en{font-size:11px;color:#9fb5d3;display:block;line-height:1.2}.nav.on .en{color:#d9e6f7}
+.nav .cnt{margin-inline-start:auto;background:#e11d48;color:#fff;border-radius:99px;font-size:11px;padding:0 7px}
+.side .foot{margin-top:auto;font-size:13px;color:#9fb5d3;padding:8px}
+.main{flex:1;min-width:0;padding:22px 26px 90px}
+.top{display:flex;gap:10px;align-items:center;margin-bottom:18px;flex-wrap:wrap}
+.top h1{font-size:22px;margin:0;flex:1;min-width:200px}
+.top .sub{display:block;font-size:13px;color:var(--mut);font-weight:400}
+.bottom{display:none}
+@media (max-width:860px){
+  .side{display:none}.main{padding:14px 12px 96px}
+  .bottom{display:flex;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);z-index:20;padding:4px 2px calc(4px + env(safe-area-inset-bottom))}
+  .bottom button{flex:1;border:0;background:none;padding:6px 0;font-size:11px;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:1px;position:relative}
+  .bottom button.on{color:var(--b6);font-weight:600}.bottom svg{width:22px;height:22px}
+  .bottom .cnt{position:absolute;top:0;right:28%;background:#e11d48;color:#fff;border-radius:99px;font-size:10px;padding:0 5px}
+  .top h1{font-size:19px}
+}
+/* parts */
+.card{background:#fff;border:1px solid var(--line);border-radius:12px}
+.pad{padding:16px}
+.sec{margin-bottom:16px}.sec>h2{font-size:15px;margin:0;padding:12px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+.sec>h2 .act{margin-inline-start:auto}
+.grid{display:grid;gap:14px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+@media (max-width:860px){.g2,.g3{grid-template-columns:1fr}.g4{grid-template-columns:1fr 1fr}}
+.kpi{padding:14px 16px;cursor:pointer}.kpi b{display:block;font-size:26px;color:var(--b7);line-height:1.2}.kpi span{font-size:13px;color:var(--mut)}
+.kpi.alert b{color:var(--bad)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:8px;padding:8px 14px;border:1px solid var(--line);background:#fff;cursor:pointer;font-weight:500;white-space:nowrap}
+.btn:hover{border-color:#c5d0de}.btn:disabled{opacity:.55;cursor:wait}
+.btn.p{background:var(--b6);border-color:var(--b6);color:#fff}.btn.p:hover{background:var(--b7)}
+.btn.g{border-color:transparent;background:transparent;color:var(--b6)}.btn.d{color:var(--bad)}
+.btn.s{padding:4px 10px;font-size:13px}
+.in,select.in,textarea.in{width:100%;border:1px solid #cfd8e3;border-radius:8px;padding:8px 10px;background:#fff;min-height:40px}
+textarea.in{min-height:90px;resize:vertical}
+.in:focus{outline:2px solid var(--b1);border-color:var(--b5)}
+label.l{display:block;font-size:13px;font-weight:600;margin:0 0 4px;color:#243447}
+.f{margin-bottom:12px}.hint{font-size:12px;color:var(--mut)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:4px;border-radius:99px;padding:1px 10px;font-size:12px;font-weight:600;background:var(--b0);color:var(--b7);white-space:nowrap}
+.st-Prospect{background:#f1f5f9;color:#475569}.st-Visited{background:#dbeafe;color:#1d4ed8}.st-Sampling{background:#ede9fe;color:#6d28d9}
+.st-Negotiating{background:#fef3c7;color:#92400e}.st-Active{background:#dcfce7;color:#166534}.st-Inactive{background:#e2e8f0;color:#334155}.st-Lost{background:#fee2e2;color:#991b1b}
+.flag{background:#fff7ed;color:#c2410c}
+.tabs{display:flex;flex-wrap:wrap;overflow:visible;gap:4px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.tabs button{border:0;background:none;padding:9px 12px;color:var(--mut);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.tabs button.on{color:var(--b6);border-color:var(--b6);font-weight:600}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+.t th{text-align:right;font-weight:600;color:var(--mut);font-size:12px;padding:8px 10px;border-bottom:1px solid var(--line);background:#fafbfd;position:sticky;top:0}
+.t td{padding:9px 10px;border-bottom:1px solid #eef1f5;vertical-align:top}
+.t tr.click{cursor:pointer}.t tr.click:hover td{background:#f7faff}
+.list>div{padding:11px 16px;border-bottom:1px solid #eef1f5}.list>div:last-child{border:0}
+.list .click{cursor:pointer}.list .click:hover{background:#f7faff}
+.muted{color:var(--mut)}.small{font-size:13px}.xs{font-size:12px}.b{font-weight:600}
+.empty{padding:28px;text-align:center;color:var(--mut)}
+.note{padding:10px 14px;border-radius:10px;margin-bottom:12px;font-size:14px}
+.note.ok{background:#ecfdf5;color:#065f46}.note.warn{background:#fffbeb;color:#92400e}.note.bad{background:#fef2f2;color:#991b1b}.note.info{background:var(--b0);color:var(--b8)}
+.due-over{color:var(--bad);font-weight:600}.due-today{color:var(--warn);font-weight:600}
+.bar{height:8px;border-radius:99px;background:#eef1f5;overflow:hidden}.bar i{display:block;height:100%;background:var(--b5)}
+.tl{position:relative;padding-inline-start:18px}.tl:before{content:"";position:absolute;inset-inline-start:5px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.tl>div{position:relative;padding:8px 0 12px}.tl>div:before{content:"";position:absolute;inset-inline-start:-17px;top:14px;width:10px;height:10px;border-radius:50%;background:var(--b5);border:2px solid #fff}
+.pick{position:relative}.pick ul{position:absolute;z-index:30;left:0;right:0;top:100%;background:#fff;border:1px solid var(--line);border-radius:8px;margin:4px 0 0;padding:4px;list-style:none;max-height:260px;overflow:auto;box-shadow:0 10px 30px rgba(15,27,45,.12)}
+.pick li{padding:7px 10px;border-radius:6px;cursor:pointer}.pick li:hover,.pick li.on{background:var(--b0)}
+.toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:10px;z-index:99;font-size:14px;max-width:90vw;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.toast.bad{background:var(--bad)}
+.modal{position:fixed;inset:0;background:rgba(15,27,45,.45);z-index:50;display:flex;align-items:center;justify-content:center;padding:14px}
+.modal>div{background:#fff;border-radius:14px;max-width:560px;width:100%;max-height:92vh;overflow:auto;padding:18px}
+.modal h3{margin:0 0 12px;font-size:17px}
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;background:linear-gradient(160deg,var(--b9),var(--b6))}
+.login .card{width:100%;max-width:400px;padding:26px}
+.login img{width:64px;height:64px;display:block;margin:0 auto 8px}
+.loading{padding:60px;text-align:center;color:var(--mut)}
+.spin{width:28px;height:28px;border:3px solid var(--b1);border-top-color:var(--b6);border-radius:50%;animation:sp 0.8s linear infinite;margin:0 auto 10px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.ltr{direction:ltr;unicode-bidi:embed;display:inline-block}
+.scroll{overflow-x:auto}
+/* phones: the schools and contacts tables become readable cards (labels come from the table headers) */
+@media (max-width:700px){
+  .card.scroll{overflow-x:visible}
+  .card.scroll:has(table.cards){background:none;border:0}
+  table.t.cards thead{display:none}
+  table.t.cards,table.t.cards tbody{display:block}
+  table.t.cards tr{display:block;background:#fff;border:1px solid var(--line);border-radius:12px;margin:0 0 10px;padding:10px 14px;box-shadow:0 1px 2px rgba(15,27,45,.04)}
+  table.t.cards td{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;padding:5px 0;border:0}
+  table.t.cards td::before{content:attr(data-label);flex:0 0 96px;color:var(--mut);font-size:12px;font-weight:500}
+  table.t.cards td[data-label=""]::before{display:none}
+  table.t.cards td:first-child{font-size:16px;padding:0 0 8px;margin-bottom:4px;border-bottom:1px dashed var(--line)}
+  table.t.cards td:first-child::before{display:none}
+  table.t.cards td:first-child>div{width:100%}
+  table.t.cards tr.click:hover td{background:none}
+  table.t.cards td .btn.s{padding:4px 10px}
+}
+@media print{.side,.bottom,.top .btn,.noprint{display:none!important}.main{padding:0}}
+</style>
+
+<style>
+/* logo keeps its shape */
+.login img,.brand img{object-fit:contain}
+/* the app layer: connection / outbox bar and its panel (same colours as the app) */
+#rs-bar{position:fixed;z-index:60;bottom:12px;left:12px;display:flex;flex-wrap:nowrap;gap:6px;max-width:calc(100vw - 24px);overflow-x:auto;direction:rtl;font-family:inherit;pointer-events:none;scrollbar-width:none}
+#rs-bar>*{pointer-events:auto;white-space:nowrap;flex:none}
+#rs-bar[hidden]{display:none}
+#rs-bar .rs-off,#rs-bar .rs-chip{font:inherit;font-size:12.5px;border-radius:999px;padding:5px 11px;border:1px solid #d5dbe5;background:#fff;color:#1d2735;box-shadow:0 2px 8px rgba(16,24,40,.12)}
+#rs-bar .rs-off{background:#fff7e6;border-color:#f0c36d;color:#7a4b00}
+#rs-bar .rs-chip{cursor:pointer;color:#1F5AA8;font-weight:600}
+#rs-bar .rs-bad{color:#b42318;border-color:#f3b3ad;background:#fff4f3}
+#rs-panel{position:fixed;inset:0;z-index:70;background:rgba(16,24,40,.45);display:flex;align-items:flex-start;justify-content:center;padding:6vh 12px;overflow:auto;direction:rtl}
+#rs-panel .rs-box{background:#fff;border-radius:14px;padding:18px;width:min(560px,100%);box-shadow:0 10px 30px rgba(0,0,0,.2)}
+#rs-panel .rs-item{border:1px solid #e4e8ef;border-radius:10px;padding:10px;margin:8px 0}
+@media (max-width:860px){#rs-bar{bottom:calc(70px + env(safe-area-inset-bottom));left:8px;max-width:calc(100vw - 16px)}}
+</style>
+
+</head><body>
+<noscript>Redsea Connect محتاج JavaScript.</noscript>
+<script src="config.js" defer></script>
+<script src="sync.js" defer></script>
+<script src="pwa.js" defer></script>
+<script>var LOGO = 'data:image/png;base64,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';</script>
+<script src="vendor/xlsx.full.min.js" defer></script>
+<script>
+/* ================= core ================= */
+var S = { token: null, me: null, d: null, view: 'home', p: {}, back: [], f: {}, limit: 100, fuLimit: 300 };
+var X = {}; // indexes
+var STATUS_AR = { 'Prospect': 'مستهدف', 'Visited': 'تمت زيارته', 'Sampling': 'عينات', 'Negotiating': 'تفاوض', 'Active Customer': 'عميل حالي', 'Inactive': 'غير نشط', 'Lost': 'خسرناه' };
+var CHANNELS = ['زيارة', 'مكالمة', 'واتساب', 'إيميل', 'اجتماع'];
+var PURPOSES = ['تعريف بالشركة', 'عرض كتب', 'متابعة', 'تسليم عينات', 'تفاوض', 'حل مشكلة', 'أخرى'];
+var OUTCOMES = ['عُرض', 'مهتمون', 'تركنا عينة', 'اختارته المدرسة', 'رفضته المدرسة', 'مؤجل'];
+var KINDS = ['لغات', 'دولية', 'خاصة', 'تجريبية', 'حكومية', 'أزهرية', 'أخرى'];
+var ROLES = ['مشرف/ة اللغة الفرنسية', 'مدرس/ة', 'مدير/ة', 'صاحب/ة المدرسة', 'منسق/ة', 'المشتريات', 'أخرى'];
+
+function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
+function h(s) { return String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function $(sel, el) { return (el || document).querySelector(sel); }
+function $$(sel, el) { return Array.prototype.slice.call((el || document).querySelectorAll(sel)); }
+function val(id) { var e = document.getElementById(id); return e ? (e.type === 'checkbox' ? e.checked : e.value.trim()) : ''; }
+
+function call(action, payload) {
+  return new Promise(function (res, rej) {
+    google.script.run.withSuccessHandler(function (r) {
+      var o; try { o = JSON.parse(r); } catch (e) { return rej(new Error('رد غير متوقع من الخادم')); }
+      if (o.ok) return res(o.data);
+      if (o.expired) { signOut(true); }
+      rej(new Error(o.error));
+    }).withFailureHandler(function (e) {
+      rej(new Error(e && e.message ? 'تعذر الاتصال: ' + e.message : 'تعذر الاتصال، تأكد من الإنترنت'));
+    }).api(S.token, action, payload || {});
+  });
+}
+
+function toast(msg, bad) {
+  var t = document.createElement('div'); t.className = 'toast' + (bad ? ' bad' : ''); t.textContent = msg;
+  document.documentElement.appendChild(t); setTimeout(function () { t.remove(); }, bad ? 6000 : 3500);
+}
+function busy(btn, on, label) {
+  if (!btn) return;
+  if (on) { btn.dataset.l = btn.innerHTML; btn.disabled = true; btn.innerHTML = label || 'جارٍ الحفظ…'; }
+  else { btn.disabled = false; if (btn.dataset.l) btn.innerHTML = btn.dataset.l; }
+}
+function fail(e, btn) { busy(btn, false); toast(e.message || String(e), true); }
+
+/* dates */
+function today() { return S.d ? S.d.today : new Date().toISOString().slice(0, 10); }
+function addDays(iso, n) { var d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); }
+function daysBetween(a, b) { return Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 86400000); }
+function fd(iso) { if (!iso) return '—'; var p = String(iso).slice(0, 10).split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : iso; }
+function rel(iso) {
+  if (!iso) return 'لا يوجد';
+  var n = daysBetween(String(iso).slice(0, 10), today());
+  if (n === 0) return 'اليوم'; if (n === 1) return 'أمس'; if (n === -1) return 'غدًا';
+  if (n > 0) return 'منذ ' + n + ' يوم'; return 'بعد ' + (-n) + ' يوم';
+}
+function dueChip(iso) {
+  var n = daysBetween(today(), iso);
+  if (n < 0) return '<span class="due-over">متأخرة ' + (-n) + ' يوم</span>';
+  if (n === 0) return '<span class="due-today">اليوم</span>';
+  return '<span class="muted">' + fd(iso) + ' (' + rel(iso) + ')</span>';
+}
+function stChip(s) { return s ? '<span class="chip st-' + s.split(' ')[0] + '">' + h(s) + '</span>' : '<span class="chip">بدون حالة</span>'; }
+function phoneLinks(p) {
+  if (!p) return '';
+  return '<span class="ltr small">' + h(p) + '</span> <a class="btn g s" href="tel:' + h(p) + '" target="_top">اتصال</a> <a class="btn g s" target="_blank" href="https://wa.me/' + h(p.replace(/\D/g, '')) + '">واتساب</a>';
+}
+function norm(s) { return String(s || '').toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي'); }
+function match(q, fields) { q = norm(q); if (!q) return true; var t = norm(fields.join(' ')); return q.split(/\s+/).every(function (w) { return t.indexOf(w) >= 0; }); }
+
+/* ================= data ================= */
+function index() {
+  var d = S.d; X = { school: {}, contactsBy: {}, sbBy: {}, visitsBy: {}, fuBy: {}, filesBy: {}, filesByVisit: {}, book: {} };
+  d.schools.forEach(function (s) { X.school[s.id] = s; });
+  d.books.forEach(function (b) { X.book[b.id] = b; });
+  function push(m, k, v) { if (!k) return; (m[k] = m[k] || []).push(v); }
+  d.contacts.forEach(function (c) { if (c.archived) return; push(X.contactsBy, c.school_id, c); (c.other_schools || '').split(',').forEach(function (o) { if (o.trim()) push(X.contactsBy, o.trim(), c); }); });
+  d.schoolBooks.forEach(function (r) { if (!r.archived) push(X.sbBy, r.school_id, r); });
+  d.visits.forEach(function (v) { if (!v.archived) push(X.visitsBy, v.school_id, v); });
+  d.followups.forEach(function (f) { if (!f.archived) push(X.fuBy, f.school_id, f); });
+  d.files.forEach(function (f) { if (f.archived) return; push(X.filesBy, f.school_id, f); push(X.filesByVisit, f.visit_id, f); });
+  X.series = {};
+  d.schoolBooks.forEach(function (r) { if (r.archived || r.relation !== 'مستخدم حاليًا' || !r.series) return; (X.series[r.series] = X.series[r.series] || {})[r.school_id] = 1; });
+}
+function upsert(list, rec) { for (var i = 0; i < list.length; i++) if (list[i].id === rec.id) { list[i] = rec; return; } list.push(rec); }
+function load() {
+  return call('data').then(function (d) { S.d = d; S.me = d.me; index(); });
+}
+function seriesUsed(id) {
+  var seen = {}; (X.sbBy[id] || []).forEach(function (r) { if (r.relation === 'مستخدم حاليًا' && r.series) seen[r.series] = 1; });
+  return Object.keys(seen);
+}
+function supervisor(id) { return (X.contactsBy[id] || [])[0]; }
+function openFollowups() { return S.d.followups.filter(function (f) { return !f.archived && f.state === 'مفتوحة'; }); }
+
+/* ================= shell ================= */
+var NAV = [
+  ['home', 'Dashboard', 'لوحة التحكم', 'M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z'],
+  ['schools', 'Schools', 'المدارس', 'M12 3L1 9l11 6 9-4.91V17h2V9L12 3zM5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z'],
+  ['contacts', 'Contacts', 'جهات الاتصال', 'M16 11c1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 3-1.34 3-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5C15 14.17 10.33 13 8 13zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z'],
+  ['visits', 'Visits & Reports', 'الزيارات والتقارير', 'M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z'],
+  ['followups', 'Follow-ups', 'المتابعات', 'M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z'],
+  ['catalog', 'Publishers & Books', 'الناشرون والكتب', 'M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z'],
+  ['excel', 'Import / Export', 'استيراد وتصدير Excel', 'M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z'],
+  ['review', 'Data review', 'بنود تحتاج قرارك', 'M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z', 'admin'],
+  ['users', 'Users', 'المستخدمون والسجل', 'M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z', 'admin']
+];
+var BOTTOM = ['home', 'schools', 'visitNew', 'followups', 'more'];
+
+function counts() {
+  var t = today(), fu = openFollowups();
+  return { due: fu.filter(function (f) { return f.due <= t; }).length,
+    review: S.me.role === 'admin' ? S.d.review.filter(function (r) { return r.state === 'مفتوح'; }).length : 0 };
+}
+function shell(inner) {
+  var c = counts();
+  var nav = NAV.filter(function (n) { return !n[4] || S.me.role === 'admin'; }).map(function (n) {
+    var cnt = n[0] === 'followups' && c.due ? c.due : n[0] === 'review' && c.review ? c.review : 0;
+    return '<button class="nav' + (S.view === n[0] || (S.view === 'school' && n[0] === 'schools') ? ' on' : '') + '" onclick="go(\'' + n[0] + '\')"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="' + n[3] + '"/></svg><span>' + n[2] + '<span class="en">' + n[1] + '</span></span>' + (cnt ? '<span class="cnt">' + cnt + '</span>' : '') + '</button>';
+  }).join('');
+  var icons = { home: NAV[0][3], schools: NAV[1][3], followups: NAV[4][3], visitNew: 'M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z', more: 'M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z' };
+  var labels = { home: 'الرئيسية', schools: 'المدارس', visitNew: 'زيارة', followups: 'المتابعات', more: 'المزيد' };
+  var bottom = BOTTOM.map(function (k) {
+    return '<button class="' + (S.view === k ? 'on' : '') + '" onclick="go(\'' + k + '\')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="' + icons[k] + '"/></svg>' + labels[k] + (k === 'followups' && c.due ? '<span class="cnt">' + c.due + '</span>' : '') + '</button>';
+  }).join('');
+  return '<div class="app"><aside class="side"><div class="brand"><img src="' + LOGO + '" alt=""><div><b>Redsea Connect</b><small>Red Sea Bookstores</small></div></div>' + nav +
+    '<div class="foot">' + h(S.me.name) + '<br><a href="#" style="color:#9fb5d3" onclick="go(\'account\');return false">حسابي</a> · <a href="#" style="color:#9fb5d3" onclick="signOut();return false">خروج</a></div></aside>' +
+    '<main class="main" id="main">' + inner + '</main><nav class="bottom">' + bottom + '</nav></div>';
+}
+function pageTop(title, sub, actions) {
+  return '<div class="top">' + (S.back.length ? '<button class="btn s" onclick="goBack()" aria-label="رجوع">→</button>' : '') + '<h1>' + title + (sub ? '<span class="sub">' + sub + '</span>' : '') + '</h1>' + (actions || '') + '</div>';
+}
+
+function go(view, p, noPush) {
+  if (!noPush && S.view && (S.view !== view || JSON.stringify(S.p) !== JSON.stringify(p || {}))) S.back.push([S.view, S.p]);
+  if (['home', 'schools', 'contacts', 'visits', 'followups', 'catalog', 'excel', 'review', 'users', 'more'].indexOf(view) >= 0) S.back = [];
+  S.view = view; S.p = p || {}; S.limit = 100; S.fuLimit = 300;
+  render(); window.scrollTo(0, 0);
+}
+function goBack() { var b = S.back.pop(); if (b) { S.view = b[0]; S.p = b[1]; render(); } else go('home'); }
+function render() {
+  if (!S.me) return;
+  if (S.me.must_change) { document.body.innerHTML = viewAccount(true); return; }
+  var V = { home: viewHome, schools: viewSchools, school: viewSchool, schoolForm: viewSchoolForm, contacts: viewContacts, visits: viewVisits,
+    visitNew: viewVisitForm, followups: viewFollowups, catalog: viewCatalog, excel: viewExcel, review: viewReview, users: viewUsers,
+    account: viewAccount, more: viewMore }[S.view] || viewHome;
+  var html;
+  try { html = V(); } catch (e) { html = '<div class="note bad">حدث خطأ في عرض الصفحة: ' + h(e.message) + '</div>'; console.error(e); }
+  document.body.innerHTML = shell(html);
+  labelTables();
+  if (AFTER[S.view]) AFTER[S.view]();
+}
+/** Phones: each cell gets its column title (from the table header) so a row can be shown as a card. */
+function labelTables() {
+  $$('table.t.cards').forEach(function (t) {
+    var heads = $$('thead th', t).map(function (th) { return th.textContent.trim(); });
+    $$('tbody tr', t).forEach(function (tr) { $$('td', tr).forEach(function (td, i) { td.setAttribute('data-label', heads[i] || ''); }); });
+  });
+}
+var AFTER = {};
+
+/* ================= sign-in ================= */
+function viewLogin(state) {
+  var setup = state && !state.ready;
+  return '<div class="login"><div class="card"><img src="' + LOGO + '" alt=""><h2 style="text-align:center;margin:0 0 2px">Redsea Connect</h2><p class="muted small" style="text-align:center;margin:0 0 18px">' +
+    (setup ? 'الإعداد الأول: إنشاء حساب الـ Admin' : 'تسجيل الدخول') + '</p><div id="lerr"></div>' +
+    (setup ? '<div class="f"><label class="l" for="sc">رمز الإعداد</label><input class="in ltr" style="width:100%" id="sc" autocomplete="off"></div><div class="f"><label class="l" for="sn">الاسم</label><input class="in" id="sn" value="أحمد مجدي"></div>' : '') +
+    '<div class="f"><label class="l" for="le">البريد الإلكتروني</label><input class="in" style="direction:ltr" id="le" type="email" autocomplete="username" value="' + (setup ? 'ahmedmagdy@redseabookstores.com' : h(store('rs_email') || '')) + '"></div>' +
+    '<div class="f"><label class="l" for="lp">' + (setup ? 'كلمة مرور جديدة (8 أحرف على الأقل)' : 'كلمة المرور') + '</label><input class="in" style="direction:ltr" id="lp" type="password" autocomplete="' + (setup ? 'new-password' : 'current-password') + '"></div>' +
+    '<button class="btn p" style="width:100%" id="lb" onclick="' + (setup ? 'doSetup()' : 'doLogin()') + '">' + (setup ? 'إنشاء الحساب والدخول' : 'دخول') + '</button>' +
+    (setup ? '' : '<p style="text-align:center;margin:14px 0 0"><a href="#" class="small" onclick="showForgot();return false">نسيت كلمة المرور؟</a></p>') + '</div></div>';
+}
+function showForgot() {
+  document.body.innerHTML = '<div class="login"><div class="card"><img src="' + LOGO + '" alt=""><h2 style="text-align:center;margin:0 0 2px">نسيت كلمة المرور</h2>' +
+    '<p class="muted small" style="text-align:center;margin:0 0 16px">لحساب الـ Admin: هيوصلك على البريد رابط لاختيار كلمة مرور جديدة، صالح لمدة ساعة ولمرة واحدة.<br>مساعد المكتب: اطلب من الـ Admin كلمة مرور مؤقتة جديدة.</p><div id="lerr"></div>' +
+    '<div class="f"><label class="l" for="fe">البريد الإلكتروني لحساب الـ Admin</label><input class="in" style="direction:ltr" id="fe" type="email" value="' + h(store('rs_email') || '') + '"></div>' +
+    '<button class="btn p" style="width:100%" id="lb" onclick="doForgot()">إرسال رابط إعادة التعيين</button><p style="text-align:center;margin:14px 0 0"><a href="#" class="small" onclick="start(\'\', true);return false">رجوع لتسجيل الدخول</a></p></div></div>';
+}
+function doForgot() {
+  var b = $('#lb'); busy(b, true, 'جارٍ الإرسال…');
+  call('forgot', { email: val('fe') }).then(function () {
+    busy(b, false); b.disabled = true;
+    $('#lerr').innerHTML = '<div class="note ok">لو البريد ده مسجل لحساب Admin، هيوصلك رابط خلال دقائق (راجع كمان Spam). الرابط صالح لمدة ساعة ولمرة واحدة.</div>';
+  }).catch(function (e) { busy(b, false); $('#lerr').innerHTML = '<div class="note bad">' + h(e.message) + '</div>'; });
+}
+function showReset(token) {
+  document.body.innerHTML = '<div class="login"><div class="card"><img src="' + LOGO + '" alt=""><h2 style="text-align:center;margin:0 0 14px">كلمة مرور جديدة</h2><div id="lerr"></div>' +
+    '<div class="f"><label class="l" for="rp1">كلمة المرور الجديدة (8 أحرف على الأقل)</label><input class="in" style="direction:ltr" type="password" id="rp1" autocomplete="new-password"></div>' +
+    '<div class="f"><label class="l" for="rp2">تأكيد كلمة المرور</label><input class="in" style="direction:ltr" type="password" id="rp2" autocomplete="new-password"></div>' +
+    '<button class="btn p" style="width:100%" id="lb" onclick="doReset(\'' + h(token) + '\')">حفظ والدخول</button><p style="text-align:center;margin:14px 0 0"><a href="#" class="small" onclick="start(\'\', true);return false">رجوع لتسجيل الدخول</a></p></div></div>';
+}
+function doReset(token) {
+  if ($('#rp1').value !== $('#rp2').value) { $('#lerr').innerHTML = '<div class="note bad">التأكيد لا يطابق كلمة المرور الجديدة</div>'; return; }
+  var b = $('#lb'); busy(b, true);
+  call('resetWithLink', { reset: token, password: $('#rp1').value }).then(function (r) { toast('تم حفظ كلمة المرور الجديدة'); return afterSignIn(r); })
+    .catch(function (e) { busy(b, false); $('#lerr').innerHTML = '<div class="note bad">' + h(e.message) + '</div>'; });
+}
+/** Query parameters of the web app link (e.g. ?reset=…), read the way Apps Script pages allow. */
+function urlParams(cb) {
+  try { google.script.url.getLocation(function (l) { cb((l && l.parameter) || {}); }); } catch (e) { cb({}); }
+}
+function afterSignIn(r) {
+  S.token = r.token; S.me = r.user; store('rs_token', r.token); store('rs_email', r.user.email);
+  if (S.me.must_change) { document.body.innerHTML = viewAccount(true); return; }
+  document.body.innerHTML = '<div class="loading"><div class="spin"></div>جارٍ تحميل البيانات…</div>';
+  return load().then(function () { go('home', {}, true); });
+}
+function doLogin() {
+  var b = $('#lb'); busy(b, true, 'جارٍ الدخول…');
+  call('login', { email: val('le'), password: $('#lp').value }).then(afterSignIn).catch(function (e) { busy(b, false); $('#lerr').innerHTML = '<div class="note bad">' + h(e.message) + '</div>'; });
+}
+function doSetup() {
+  var b = $('#lb'); busy(b, true, 'جارٍ الإعداد…');
+  call('setup', { code: val('sc'), name: val('sn'), email: val('le'), password: $('#lp').value }).then(afterSignIn).catch(function (e) { busy(b, false); $('#lerr').innerHTML = '<div class="note bad">' + h(e.message) + '</div>'; });
+}
+function signOut(expired) {
+  if (S.token && !expired) call('logout').catch(function () {}); // sent with the current token before it is cleared
+  S.token = null; S.me = null; S.d = null; store('rs_token', null);
+  start(expired ? 'انتهت الجلسة، سجّل الدخول مرة أخرى' : '', true);
+}
+function start(msg, skipLink) {
+  document.body.innerHTML = '<div class="loading"><div class="spin"></div>Redsea Connect</div>';
+  if (!skipLink) { urlParams(function (q) { if (q.reset) showReset(q.reset); else start(msg, true); }); return; }
+  S.token = store('rs_token');
+  var go1 = S.token ? load().then(function () { go('home', {}, true); }) : Promise.reject(new Error(''));
+  go1.catch(function () {
+    S.token = null;
+    call('status').then(function (st) {
+      document.body.innerHTML = viewLogin(st);
+      if (msg) $('#lerr').innerHTML = '<div class="note warn">' + h(msg) + '</div>';
+      $$('.login input').forEach(function (i) { i.addEventListener('keydown', function (e) { if (e.key === 'Enter') $('#lb').click(); }); });
+    }).catch(function (e) { document.body.innerHTML = '<div class="loading">تعذر الاتصال بالبرنامج: ' + h(e.message) + '<br><button class="btn" onclick="start()">إعادة المحاولة</button></div>'; });
+  });
+}
+
+function viewAccount(first) {
+  var form = '<div class="card pad" style="max-width:440px">' + (first ? '<div class="note warn">أهلًا ' + h(S.me.name) + '. أنت تستخدم كلمة مرور مؤقتة؛ اختر كلمة مرور خاصة بك قبل البدء.</div>' : '') +
+    '<div id="perr"></div><div class="f"><label class="l" for="pc">كلمة المرور الحالية' + (first ? ' (المؤقتة)' : '') + '</label><input class="in" style="direction:ltr" type="password" id="pc" autocomplete="current-password"></div>' +
+    '<div class="f"><label class="l" for="pn">كلمة المرور الجديدة (8 أحرف على الأقل)</label><input class="in" style="direction:ltr" type="password" id="pn" autocomplete="new-password"></div>' +
+    '<div class="f"><label class="l" for="pn2">تأكيد كلمة المرور</label><input class="in" style="direction:ltr" type="password" id="pn2" autocomplete="new-password"></div>' +
+    '<button class="btn p" id="pb" onclick="doChangePw(' + (first ? 'true' : 'false') + ')">حفظ كلمة المرور</button></div>';
+  if (first) return '<div class="login"><div>' + form + '</div></div>';
+  return pageTop('حسابي', h(S.me.name) + ' · ' + h(S.me.email) + ' · ' + (S.me.role === 'admin' ? 'Admin' : 'Office Assistant')) + form +
+    '<p><button class="btn" onclick="signOut()">تسجيل الخروج</button></p>';
+}
+function doChangePw(first) {
+  var b = $('#pb');
+  if ($('#pn').value !== $('#pn2').value) { $('#perr').innerHTML = '<div class="note bad">التأكيد لا يطابق كلمة المرور الجديدة</div>'; return; }
+  busy(b, true);
+  call('changePassword', { current: $('#pc').value, next: $('#pn').value }).then(function (u) {
+    S.me = u; toast('تم حفظ كلمة المرور');
+    if (first) { document.body.innerHTML = '<div class="loading"><div class="spin"></div>جارٍ تحميل البيانات…</div>'; return load().then(function () { go('home', {}, true); }); }
+    busy(b, false); $('#pc').value = $('#pn').value = $('#pn2').value = '';
+  }).catch(function (e) { busy(b, false); $('#perr').innerHTML = '<div class="note bad">' + h(e.message) + '</div>'; });
+}
+function viewMore() {
+  var items = NAV.slice(2).filter(function (n) { return !n[4] || S.me.role === 'admin'; }).map(function (n) { return '<div class="click" onclick="go(\'' + n[0] + '\')"><b>' + n[2] + '</b> <span class="muted xs">' + n[1] + '</span></div>'; }).join('');
+  return pageTop('المزيد', h(S.me.name)) + '<div class="card list">' + items + '<div class="click" onclick="go(\'account\')"><b>حسابي وكلمة المرور</b></div><div class="click" onclick="signOut()"><b class="muted">تسجيل الخروج</b></div></div>';
+}
+
+/* ================= dashboard ================= */
+function viewHome() {
+  var d = S.d, t = today(), schools = d.schools.filter(function (s) { return !s.archived && s.org_type !== 'موزع'; });
+  var by = {}; schools.forEach(function (s) { by[s.status || ''] = (by[s.status || ''] || 0) + 1; });
+  var fu = openFollowups(), overdue = fu.filter(function (f) { return f.due < t; }), dueToday = fu.filter(function (f) { return f.due === t; });
+  var week = fu.filter(function (f) { return f.due > t && f.due <= addDays(t, 7); });
+  var month = t.slice(0, 7), visitsMonth = d.visits.filter(function (v) { return !v.archived && v.date.slice(0, 7) === month; });
+  var following = (by['Visited'] || 0) + (by['Sampling'] || 0) + (by['Negotiating'] || 0);
+  var review = schools.filter(function (s) { return s.needs_review; }).length;
+  var quiet = schools.filter(function (s) { return s.status === 'Active Customer' && (!s.last_contact || daysBetween(s.last_contact.slice(0, 10), t) >= 60); })
+    .sort(function (a, b) { return (a.last_contact || '').localeCompare(b.last_contact || ''); });
+  var kpi = function (n, label, onclick, alert) { return '<div class="card kpi' + (alert && n ? ' alert' : '') + '" onclick="' + onclick + '"><b>' + n + '</b><span>' + label + '</span></div>'; };
+  var max = Math.max.apply(null, d.statuses.map(function (s) { return by[s] || 0; }).concat([1]));
+  var bars = d.statuses.map(function (s) { return '<div style="margin-bottom:8px;cursor:pointer" onclick="S.f.status=\'' + s + '\';S.f.tab=\'all\';go(\'schools\')"><div class="row small"><span>' + h(s) + ' <span class="muted xs">' + STATUS_AR[s] + '</span></span><b style="margin-inline-start:auto">' + (by[s] || 0) + '</b></div><div class="bar"><i style="width:' + Math.round((by[s] || 0) / max * 100) + '%"></i></div></div>'; }).join('');
+  var fuRows = overdue.concat(dueToday).concat(week).sort(function (a, b) { return a.due.localeCompare(b.due); }).slice(0, 10).map(fuRow).join('');
+  var recent = d.visits.filter(function (v) { return !v.archived; }).sort(function (a, b) { return (b.date + b.created_at).localeCompare(a.date + a.created_at); }).slice(0, 8);
+  var openReview = S.me.role === 'admin' ? d.review.filter(function (r) { return r.state === 'مفتوح'; }).length : 0;
+  return pageTop('لوحة التحكم', 'أهلًا ' + h(S.me.name) + ' · ' + fd(t), '<button class="btn p" onclick="go(\'visitNew\')">+ تسجيل زيارة</button><button class="btn" onclick="go(\'schoolForm\')">+ مدرسة</button>') +
+    (openReview ? '<div class="note info">فيه ' + openReview + ' بند من مراجعة البيانات مستنيين قرارك. <a href="#" onclick="go(\'review\');return false"><b>افتح المراجعة</b></a></div>' : '') +
+    '<div class="grid g4 sec">' + kpi(by['Active Customer'] || 0, 'عملاء حاليون', "S.f.tab='customers';go('schools')") + kpi(by['Prospect'] || 0, 'مستهدفون', "S.f.tab='prospects';go('schools')") +
+    kpi(following, 'قيد المتابعة (زيارة / عينات / تفاوض)', "S.f.tab='following';go('schools')") + kpi(visitsMonth.length, 'زيارات وتواصل هذا الشهر', "go('visits')") +
+    kpi(dueToday.length, 'متابعات اليوم', "S.f.fuTab='today';go('followups')") + kpi(overdue.length, 'متابعات متأخرة', "S.f.fuTab='overdue';go('followups')", true) +
+    kpi(week.length, 'متابعات الأسبوع القادم', "S.f.fuTab='week';go('followups')") + kpi(review, 'مدارس تحتاج مراجعة', "S.f.tab='review';go('schools')") + '</div>' +
+    '<div class="grid g2"><div class="card sec"><h2>المتابعات المطلوبة<a class="act small" href="#" onclick="go(\'followups\');return false">الكل</a></h2><div class="list">' + (fuRows || '<div class="empty">لا توجد متابعات مستحقة 👌</div>') + '</div></div>' +
+    '<div class="card sec"><h2>آخر الزيارات والتواصل<a class="act small" href="#" onclick="go(\'visits\');return false">الكل</a></h2><div class="list">' + (recent.map(visitRow).join('') || '<div class="empty">لم تُسجل زيارات بعد. ابدأ من «+ تسجيل زيارة».</div>') + '</div></div>' +
+    '<div class="card sec"><h2>حالات المدارس</h2><div class="pad">' + bars + '</div></div>' +
+    '<div class="card sec"><h2>عملاء بدون تواصل منذ 60 يومًا أو أكثر <span class="chip">' + quiet.length + '</span></h2><div class="list">' +
+    (quiet.slice(0, 10).map(function (s) { return '<div class="click row" onclick="go(\'school\',{id:\'' + s.id + '\'})"><span class="b">' + h(s.name) + '</span><span class="muted xs" style="margin-inline-start:auto">' + (s.last_contact ? 'آخر تواصل ' + fd(s.last_contact) : 'لا يوجد تواصل مسجل') + '</span></div>'; }).join('') || '<div class="empty">كل العملاء تم التواصل معهم مؤخرًا</div>') + '</div></div></div>';
+}
+function fuRow(f) {
+  var done = f.state !== 'مفتوحة';
+  return '<div data-fu="' + f.id + '"><div class="row"><span class="b"' + (done ? ' style="text-decoration:line-through;color:var(--mut)"' : '') + '>' + h(f.title) + '</span>' +
+    '<span style="margin-inline-start:auto" class="small">' + (done ? '<span class="chip">' + h(f.state) + '</span>' : dueChip(f.due)) + '</span></div>' +
+    '<div class="row small muted"><a href="#" onclick="go(\'school\',{id:\'' + f.school_id + '\'});return false">' + h(f.school) + '</a>' + (f.contact ? ' · ' + h(f.contact) : '') +
+    (done ? '' : '<span style="margin-inline-start:auto" class="row noprint"><button class="btn s p" onclick="fuDo(\'' + f.id + '\',\'done\',this)">تم ✓</button><button class="btn s" onclick="fuPostpone(\'' + f.id + '\')">تأجيل</button></span>') + '</div></div>';
+}
+function visitRow(v) {
+  return '<div class="click" onclick="showVisit(\'' + v.id + '\')"><div class="row"><span class="b">' + h(v.school) + '</span><span class="chip" style="margin-inline-start:auto">' + h(v.channel) + '</span></div>' +
+    '<div class="small muted">' + fd(v.date) + (v.people ? ' · ' + h(v.people) : '') + (v.files && v.files !== '0' ? ' · 📎 ' + v.files : '') + '</div>' + (v.outcome ? '<div class="small">' + h(v.outcome) + '</div>' : '') + '</div>';
+}
+
+/* ================= schools ================= */
+function uniq(list) { var o = {}; list.forEach(function (x) { if (x) o[x] = 1; }); return Object.keys(o).sort(function (a, b) { return a.localeCompare(b, 'ar'); }); }
+function opts(list, sel, empty) { return (empty !== undefined ? '<option value="">' + empty + '</option>' : '') + list.map(function (x) { var v = Array.isArray(x) ? x[0] : x, l = Array.isArray(x) ? x[1] : x; return '<option value="' + h(v) + '"' + (String(sel) === String(v) ? ' selected' : '') + '>' + h(l) + '</option>'; }).join(''); }
+function filteredSchools() {
+  var f = S.f, t = f.tab || 'all';
+  return S.d.schools.filter(function (s) {
+    if (t === 'archived') { if (!s.archived) return false; } else if (s.archived) return false;
+    if (t === 'distributors') { if (s.org_type !== 'موزع') return false; } else if (t !== 'archived' && s.org_type === 'موزع') return false;
+    if (t === 'customers' && s.status !== 'Active Customer') return false;
+    if (t === 'prospects' && s.status !== 'Prospect') return false;
+    if (t === 'following' && ['Visited', 'Sampling', 'Negotiating'].indexOf(s.status) < 0) return false;
+    if (t === 'review' && !s.needs_review) return false;
+    if (f.status && (f.status === '-' ? s.status : s.status !== f.status)) return false;
+    if (f.gov && s.governorate !== f.gov) return false;
+    if (f.area && s.area !== f.area) return false;
+    if (f.kind && s.kind !== f.kind) return false;
+    if (f.series && !(X.series[f.series] || {})[s.id]) return false;
+    if (f.dist && (f.dist === 'direct' ? s.distributor_id : s.distributor_id !== f.dist)) return false;
+    if (f.q) { var sup = supervisor(s.id); if (!match(f.q, [s.name, s.code, s.area, s.governorate, s.phone, sup ? sup.name + ' ' + sup.mobile : ''])) return false; }
+    return true;
+  }).sort(function (a, b) { return a.name.localeCompare(b.name, 'ar'); });
+}
+function viewSchools() {
+  var f = S.f, live = S.d.schools.filter(function (s) { return !s.archived; });
+  var tabs = [['all', 'الكل'], ['customers', 'عملاء حاليون'], ['prospects', 'مستهدفون'], ['following', 'قيد المتابعة'], ['review', 'تحتاج مراجعة'], ['distributors', 'الموزعون']].concat(S.me.role === 'admin' ? [['archived', 'المؤرشف']] : []);
+  var list = filteredSchools(), shown = list.slice(0, S.limit);
+  var rows = shown.map(function (s) {
+    var sup = supervisor(s.id), ser = seriesUsed(s.id);
+    return '<tr class="click" onclick="go(\'school\',{id:\'' + s.id + '\'})"><td><div class="b">' + h(s.name) + '</div><div class="xs muted">' + h(s.code) + (s.distributor ? ' · عبر ' + h(s.distributor) : '') + '</div></td>' +
+      '<td class="small">' + h(s.governorate) + (s.area ? '<div class="xs muted">' + h(s.area) + '</div>' : '') + '</td><td>' + (s.org_type === 'موزع' ? '<span class="chip">موزع</span>' : stChip(s.status)) + (s.needs_review ? ' <span class="chip flag">مراجعة</span>' : '') + '</td>' +
+      '<td class="small">' + (sup ? h(sup.name) + '<div class="xs muted ltr">' + h(sup.mobile) + '</div>' : '<span class="muted">—</span>') + '</td><td class="xs">' + h(ser.slice(0, 3).join('، ')) + (ser.length > 3 ? ' +' + (ser.length - 3) : '') + '</td>' +
+      '<td class="xs muted">' + (s.last_contact ? fd(s.last_contact) : '—') + '</td></tr>';
+  }).join('');
+  var dists = live.filter(function (s) { return s.org_type === 'موزع'; }).map(function (s) { return [s.id, s.name]; });
+  var areas = uniq(live.filter(function (s) { return !f.gov || s.governorate === f.gov; }).map(function (s) { return s.area; }));
+  return pageTop('المدارس', list.length + ' نتيجة من ' + live.filter(function (s) { return s.org_type !== 'موزع'; }).length + ' مدرسة',
+    '<button class="btn" onclick="exportSchools()">تصدير Excel</button><button class="btn p" onclick="go(\'schoolForm\')">+ مدرسة</button>') +
+    '<div class="tabs">' + tabs.map(function (t) { return '<button class="' + ((f.tab || 'all') === t[0] ? 'on' : '') + '" onclick="S.f.tab=\'' + t[0] + '\';render()">' + t[1] + '</button>'; }).join('') + '</div>' +
+    '<div class="card pad sec"><div class="grid g4" style="gap:8px"><input class="in" id="fq" placeholder="بحث بالاسم أو الكود أو المنطقة أو المشرف أو الرقم" value="' + h(f.q || '') + '" style="grid-column:span 2">' +
+    '<select class="in" id="fgov" aria-label="المحافظة">' + opts(uniq(live.map(function (s) { return s.governorate; })), f.gov, 'كل المحافظات') + '</select>' +
+    '<select class="in" id="farea" aria-label="المنطقة">' + opts(areas, f.area, 'كل المناطق') + '</select>' +
+    '<select class="in" id="fstatus" aria-label="الحالة">' + opts(S.d.statuses.map(function (s) { return [s, s + ' – ' + STATUS_AR[s]]; }).concat([['-', 'بدون حالة']]), f.status, 'كل الحالات') + '</select>' +
+    '<select class="in" id="fkind" aria-label="نوع المدرسة">' + opts(uniq(live.map(function (s) { return s.kind; })), f.kind, 'كل الأنواع') + '</select>' +
+    '<select class="in" id="fseries" aria-label="السلسلة المستخدمة">' + opts(Object.keys(X.series).sort(), f.series, 'كل السلاسل المستخدمة') + '</select>' +
+    '<select class="in" id="fdist" aria-label="التوريد">' + opts([['direct', 'توريد مباشر']].concat(dists), f.dist, 'مباشر وعبر موزع') + '</select></div>' +
+    ((f.q || f.gov || f.area || f.status || f.kind || f.series || f.dist) ? '<button class="btn g s" style="margin-top:8px" onclick="S.f={tab:S.f.tab};render()">مسح الفلاتر ✕</button>' : '') + '</div>' +
+    '<div class="card scroll">' + (rows ? '<table class="t cards"><thead><tr><th>المدرسة</th><th>المحافظة / المنطقة</th><th>الحالة</th><th>المشرف</th><th>السلاسل المستخدمة</th><th>آخر تواصل</th></tr></thead><tbody>' + rows + '</tbody></table>' : '<div class="empty">لا توجد نتائج</div>') + '</div>' +
+    (list.length > shown.length ? '<p style="text-align:center"><button class="btn" onclick="S.limit+=200;render()">عرض المزيد (' + (list.length - shown.length) + ')</button></p>' : '');
+}
+AFTER.schools = function () {
+  var q = $('#fq'), timer;
+  q.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(function () { S.f.q = q.value; var pos = q.selectionStart; render(); var n = $('#fq'); n.focus(); n.setSelectionRange(pos, pos); }, 250); });
+  [['fgov', 'gov'], ['farea', 'area'], ['fstatus', 'status'], ['fkind', 'kind'], ['fseries', 'series'], ['fdist', 'dist']].forEach(function (p) {
+    $('#' + p[0]).addEventListener('change', function (e) { S.f[p[1]] = e.target.value; if (p[1] === 'gov') S.f.area = ''; render(); });
+  });
+};
+function exportSchools() {
+  var list = filteredSchools();
+  exportXlsx('المدارس', ['الكود', 'المدرسة', 'النوع', 'المحافظة', 'المنطقة', 'الحالة', 'تحتاج مراجعة', 'المشرف', 'موبايل المشرف', 'السلاسل المستخدمة', 'التوريد', 'هاتف المدرسة', 'آخر تواصل', 'ملاحظات'],
+    list.map(function (s) { var sup = supervisor(s.id); return [s.code, s.name, s.kind, s.governorate, s.area, s.status, s.needs_review, sup ? sup.name : '', sup ? sup.mobile : '', seriesUsed(s.id).join('، '), s.distributor || 'مباشر', s.phone, s.last_contact, s.notes]; }));
+}
+
+function viewSchool() {
+  var s = X.school[S.p.id];
+  if (!s) return pageTop('المدرسة') + '<div class="empty">المدرسة غير موجودة</div>';
+  var tab = S.p.tab || 'overview', admin = S.me.role === 'admin';
+  var contacts = X.contactsBy[s.id] || [], fus = (X.fuBy[s.id] || []).slice().sort(function (a, b) { return a.due.localeCompare(b.due); });
+  var openFu = fus.filter(function (f) { return f.state === 'مفتوحة'; }), visits = (X.visitsBy[s.id] || []).slice().sort(function (a, b) { return (b.date + b.created_at).localeCompare(a.date + a.created_at); });
+  var sb = X.sbBy[s.id] || [], files = X.filesBy[s.id] || [];
+  var tabs = [['overview', 'نظرة عامة'], ['books', 'الكتب (' + sb.length + ')'], ['visits', 'الزيارات والتقارير (' + visits.length + ')'], ['followups', 'المتابعات (' + openFu.length + ')'], ['files', 'الملفات (' + files.length + ')']];
+  var head = pageTop(h(s.name), (s.code ? h(s.code) + ' · ' : '') + h([s.kind, s.governorate, s.area].filter(Boolean).join(' · ')) + (s.distributor ? ' · عبر ' + h(s.distributor) : ''),
+    (s.org_type === 'موزع' ? '' : '<button class="btn p" onclick="go(\'visitNew\',{school:\'' + s.id + '\'})">+ تسجيل زيارة / تواصل</button><button class="btn" onclick="fuModal(\'' + s.id + '\')">+ متابعة</button>') +
+    '<button class="btn" onclick="go(\'schoolForm\',{id:\'' + s.id + '\'})">تعديل</button>' + (admin ? '<button class="btn d" onclick="archive(\'Schools\',\'' + s.id + '\',' + (s.archived ? 'true' : 'false') + ')">' + (s.archived ? 'استرجاع' : 'أرشفة') + '</button>' : ''));
+  var statusBox = s.org_type === 'موزع' ? '<span class="chip">موزع</span>' : '<div class="row">' + stChip(s.status) + (s.needs_review ? '<span class="chip flag">تحتاج مراجعة' + (s.review_note ? ': ' + h(s.review_note) : '') + '</span>' : '') +
+    (s.archived ? '<span class="chip st-Lost">مؤرشف</span>' : '') + '<select class="in" style="width:auto;min-height:34px;padding:4px 8px" id="stsel" aria-label="تغيير الحالة" onchange="changeStatus(\'' + s.id + '\',this.value)">' + opts(S.d.statuses.map(function (x) { return [x, x + ' – ' + STATUS_AR[x]]; }), s.status, 'تغيير الحالة…') + '</select>' +
+    '<label class="small row" style="gap:4px"><input type="checkbox" ' + (s.needs_review ? 'checked' : '') + ' onchange="toggleReview(\'' + s.id + '\',this.checked)"> تحتاج مراجعة</label></div>';
+  var body = '';
+  if (tab === 'overview') {
+    var info = [['الهاتف', s.phone ? phoneLinks(s.phone) : ''], ['البريد', h(s.email)], ['العنوان', h(s.address)], ['المراحل الفرنسية', h(s.stages)], ['عدد الطلاب', h(s.students)], ['التوريد', s.distributor ? 'عبر ' + h(s.distributor) : 'مباشر'], ['آخر تواصل', s.last_contact ? fd(s.last_contact) + ' (' + rel(s.last_contact) + ')' : 'لا يوجد'], ['ملاحظات', h(s.notes).replace(/\n/g, '<br>')]]
+      .filter(function (r) { return r[1]; }).map(function (r) { return '<div class="row" style="align-items:flex-start;padding:6px 0;border-bottom:1px solid #f1f4f8"><span class="muted small" style="width:120px;flex-shrink:0">' + r[0] + '</span><span class="small">' + r[1] + '</span></div>'; }).join('');
+    var dist = s.org_type === 'موزع' ? S.d.schools.filter(function (x) { return x.distributor_id === s.id && !x.archived; }) : [];
+    body = '<div class="grid g2"><div class="card sec"><h2>بيانات المدرسة</h2><div class="pad">' + (info || '<span class="muted">لا توجد بيانات إضافية</span>') + '</div></div>' +
+      '<div class="card sec"><h2>جهات الاتصال<button class="btn g s act" onclick="contactModal(null,\'' + s.id + '\')">+ إضافة</button></h2><div class="list">' + (contacts.map(contactRow).join('') || '<div class="empty">لا توجد جهات اتصال</div>') + '</div></div>' +
+      '<div class="card sec"><h2>المتابعات المفتوحة</h2><div class="list">' + (openFu.map(fuRow).join('') || '<div class="empty">لا توجد متابعات مفتوحة</div>') + '</div></div>' +
+      '<div class="card sec"><h2>آخر تواصل</h2><div class="list">' + (visits.slice(0, 4).map(visitRow).join('') || '<div class="empty">لم تُسجل زيارات</div>') + '</div></div>' +
+      (dist.length ? '<div class="card sec"><h2>مدارس يوردها هذا الموزع (' + dist.length + ')</h2><div class="list">' + dist.map(function (x) { return '<div class="click" onclick="go(\'school\',{id:\'' + x.id + '\'})">' + h(x.name) + ' ' + stChip(x.status) + '</div>'; }).join('') + '</div></div>' : '') + '</div>';
+  } else if (tab === 'books') {
+    body = S.d.relations.map(function (r) {
+      var items = sb.filter(function (x) { return x.relation === r; });
+      var groups = {};
+      items.forEach(function (x) { (groups[x.series || 'بدون سلسلة'] = groups[x.series || 'بدون سلسلة'] || []).push(x); });
+      return '<div class="card sec"><h2>' + r + ' <span class="chip">' + items.length + '</span>' + (r === 'مستخدم حاليًا' ? '<span class="xs muted">الكتب التي تدرّسها المدرسة</span>' : r === 'معروض' ? '<span class="xs muted">عرضناها في زيارات</span>' : r === 'مختار' ? '<span class="xs muted">اختارتها المدرسة للعام القادم</span>' : '') + '</h2><div class="list">' +
+        (Object.keys(groups).sort().map(function (g) {
+          return '<div><div class="b small">' + h(g) + '</div>' + groups[g].map(function (x) {
+            return '<div class="row small" style="padding:3px 0"><span>' + h(x.title) + '</span>' + (x.year ? '<span class="chip">' + h(x.year) + '</span>' : '') + (x.outcome ? '<span class="muted xs">' + h(x.outcome) + '</span>' : '') + (!x.book_id ? '<span class="chip flag" title="' + h(x.notes) + '">غير مربوط بالكتالوج</span>' : '') +
+              '<span style="margin-inline-start:auto" class="row noprint"><select class="in" style="width:auto;min-height:30px;padding:2px 6px;font-size:12px" aria-label="تغيير العلاقة" onchange="moveBook(\'' + x.id + '\',this.value)">' + opts(S.d.relations.map(function (q) { return [q, 'نقل إلى: ' + q]; }), '', 'نقل…') + '</select>' + (admin ? '<button class="btn g s d" onclick="archive(\'SchoolBooks\',\'' + x.id + '\')">إخفاء</button>' : '') + '</span></div>';
+          }).join('') + '</div>';
+        }).join('') || '<div class="empty small">لا يوجد</div>') + '</div></div>';
+    }).join('') + '<div class="card sec"><h2>إضافة كتاب لهذه المدرسة</h2><div class="pad"><div class="grid g3" style="gap:8px"><div class="pick" style="grid-column:span 2">' + pickerInput('sbBook', 'ابحث في الكتالوج (اسم الكتاب أو السلسلة) أو اكتب عنوانًا') + '</div>' +
+      '<select class="in" id="sbRel" aria-label="العلاقة">' + opts(S.d.relations, 'مستخدم حاليًا') + '</select><input class="in" id="sbYear" placeholder="العام الدراسي مثل 2026/2027"><input class="in" id="sbStage" placeholder="المرحلة / الصف (اختياري)">' +
+      '<button class="btn p" id="sbAdd" onclick="addSchoolBook(\'' + s.id + '\')">إضافة</button></div></div></div>';
+  } else if (tab === 'visits') {
+    body = '<div class="card pad"><div class="tl">' + (visits.map(function (v) {
+      var vf = X.filesByVisit[v.id] || [];
+      return '<div><div class="row"><b>' + fd(v.date) + ' · ' + h(v.channel) + '</b>' + (v.purpose ? '<span class="chip">' + h(v.purpose) + '</span>' : '') + (v.status_after ? '<span class="xs muted">الحالة ← ' + h(v.status_after) + '</span>' : '') + '<button class="btn g s" style="margin-inline-start:auto" onclick="showVisit(\'' + v.id + '\')">التفاصيل</button></div>' +
+        (v.people ? '<div class="small muted">قابلت: ' + h(v.people) + '</div>' : '') + (v.outcome ? '<div class="small"><b>النتيجة:</b> ' + h(v.outcome) + '</div>' : '') + (v.notes ? '<div class="small" style="white-space:pre-wrap">' + h(v.notes) + '</div>' : '') +
+        (v.books ? '<div class="xs muted" style="white-space:pre-wrap">📚 ' + h(v.books) + '</div>' : '') + (vf.length ? '<div class="row xs">' + vf.map(fileLink).join('') + '</div>' : '') + '<div class="xs muted">سجلها ' + h(v.created_by) + '</div></div>';
+    }).join('') || '<div class="empty">لم تُسجل زيارات بعد</div>') + '</div></div>';
+  } else if (tab === 'followups') {
+    body = '<div class="card list">' + (fus.map(fuRow).join('') || '<div class="empty">لا توجد متابعات</div>') + '</div>';
+  } else if (tab === 'files') {
+    body = '<div class="card pad"><div class="f"><label class="l" for="sfFiles">رفع ملفات للمدرسة (تقارير، صور، عروض)</label><input class="in" id="sfFiles" type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,image/*"></div><button class="btn p" id="sfUp" onclick="uploadSchoolFiles(\'' + s.id + '\')">رفع</button><div id="sfProg" class="small muted"></div></div>' +
+      '<div class="card list sec" style="margin-top:12px">' + (files.slice().reverse().map(function (f) { return '<div class="row">' + fileLink(f) + '<span class="xs muted" style="margin-inline-start:auto">' + fd(f.created_at) + ' · ' + h(f.created_by) + (f.size ? ' · ' + f.size + ' KB' : '') + '</span>' + (admin ? '<button class="btn g s d" onclick="archive(\'Files\',\'' + f.id + '\')">إخفاء</button>' : '') + '</div>'; }).join('') || '<div class="empty">لا توجد ملفات</div>') + '</div>';
+  }
+  return head + '<div class="card pad sec">' + statusBox + '</div><div class="tabs">' + tabs.map(function (t) { return '<button class="' + (tab === t[0] ? 'on' : '') + '" onclick="S.p.tab=\'' + t[0] + '\';render()">' + t[1] + '</button>'; }).join('') + '</div>' + body;
+}
+AFTER.school = function () { if ((S.p.tab || 'overview') === 'books') attachPicker('sbBook', bookSource, function () {}); };
+function fileLink(f) { return '<a class="chip" target="_blank" href="' + h(f.url) + '">📎 ' + h(f.name) + '</a>'; }
+function contactRow(c) {
+  return '<div><div class="row"><span class="b">' + h(c.name) + '</span><span class="xs muted">' + h(c.role) + '</span><button class="btn g s" style="margin-inline-start:auto" onclick="contactModal(\'' + c.id + '\')">تعديل</button></div>' +
+    (c.mobile ? '<div class="row">' + phoneLinks(c.mobile) + '</div>' : '') + (c.mobile2 ? '<div class="row">' + phoneLinks(c.mobile2) + '</div>' : '') + (c.email ? '<div class="small ltr">' + h(c.email) + '</div>' : '') + '</div>';
+}
+function changeStatus(id, st) {
+  if (!st) return;
+  var old = X.school[id].status || 'بدون حالة';
+  if (st === X.school[id].status) { render(); return; }
+  if (!confirm('تغيير حالة المدرسة من "' + old + '" إلى "' + st + '"؟')) { render(); return; }
+  call('setStatus', { id: id, status: st }).then(function (s) { upsert(S.d.schools, s); index(); toast('تم تغيير الحالة إلى ' + st); render(); }).catch(fail);
+}
+function toggleReview(id, on) {
+  var nm = X.school[id].name;
+  if (!confirm(on ? 'تعليم «' + nm + '» بأنها تحتاج مراجعة؟' : 'إزالة علامة «تحتاج مراجعة» من «' + nm + '»؟')) { render(); return; }
+  var note = on ? prompt('سبب المراجعة (اختياري):', '') : '';
+  if (note === null) { render(); return; }
+  var s = X.school[id];
+  call('setStatus', { id: id, status: s.status, needs_review: on, review_note: note || '' }).then(function (r) { upsert(S.d.schools, r); index(); render(); }).catch(fail);
+}
+function archive(table, id, restore) {
+  if (!confirm(restore ? 'استرجاع هذا السجل؟' : 'إخفاء (أرشفة) هذا السجل؟ لن يُحذف، ويمكن استرجاعه لاحقًا.')) return;
+  call('archive', { table: table, id: id, restore: !!restore }).then(function (r) {
+    var key = { Schools: 'schools', Contacts: 'contacts', SchoolBooks: 'schoolBooks', Files: 'files', Visits: 'visits', Followups: 'followups', Books: 'books' }[table];
+    upsert(S.d[key], r); index(); toast(restore ? 'تم الاسترجاع' : 'تمت الأرشفة'); render();
+  }).catch(fail);
+}
+function moveBook(id, rel) {
+  if (!rel) return;
+  call('saveSchoolBook', { id: id, relation: rel }).then(function (r) { upsert(S.d.schoolBooks, r); index(); toast('تم النقل إلى: ' + rel); render(); }).catch(fail);
+}
+function addSchoolBook(sid) {
+  var b = $('#sbAdd'), inp = $('#sbBook');
+  if (!inp.dataset.id && !inp.value.trim()) { toast('اختر كتابًا أو اكتب عنوانه', true); return; }
+  busy(b, true);
+  call('saveSchoolBook', { school_id: sid, book_id: inp.dataset.id || '', title: inp.dataset.id ? '' : inp.value.trim(), relation: val('sbRel'), year: val('sbYear'), stage: val('sbStage') })
+    .then(function (r) { S.d.schoolBooks.push(r); index(); toast('تمت الإضافة'); render(); }).catch(function (e) { fail(e, b); });
+}
+
+function viewSchoolForm() {
+  var s = S.p.id ? X.school[S.p.id] : { org_type: S.p.distributor ? 'موزع' : 'مدرسة', status: 'Prospect' };
+  var live = S.d.schools.filter(function (x) { return !x.archived; });
+  var dl = function (id, list) { return '<datalist id="' + id + '">' + list.map(function (x) { return '<option value="' + h(x) + '">'; }).join('') + '</datalist>'; };
+  var fld = function (id, label, input, hint) { return '<div class="f"><label class="l" for="' + id + '">' + label + '</label>' + input + (hint ? '<div class="hint">' + hint + '</div>' : '') + '</div>'; };
+  var inp = function (id, v, extra) { return '<input class="in" id="' + id + '" value="' + h(v) + '" ' + (extra || '') + '>'; };
+  return pageTop(S.p.id ? 'تعديل: ' + h(s.name) : 'مدرسة جديدة') + '<div class="card pad" style="max-width:820px"><div id="ferr"></div><div class="grid g2">' +
+    fld('s_name', 'اسم المدرسة *', inp('s_name', s.name, 'required')) + fld('s_code', 'الكود (اختياري)', inp('s_code', s.code)) +
+    fld('s_org', 'النوع', '<select class="in" id="s_org">' + opts(['مدرسة', 'موزع'], s.org_type) + '</select>') +
+    fld('s_kind', 'نوع المدرسة', '<select class="in" id="s_kind">' + opts(uniq(KINDS.concat(live.map(function (x) { return x.kind; }))), s.kind, '—') + '</select>') +
+    fld('s_gov', 'المحافظة', inp('s_gov', s.governorate, 'list="dl_gov"') + dl('dl_gov', uniq(live.map(function (x) { return x.governorate; }).concat(['القاهرة', 'الجيزة', 'الإسكندرية', 'القليوبية', 'الدقهلية', 'الشرقية', 'الغربية', 'المنوفية', 'البحيرة', 'كفر الشيخ', 'دمياط', 'بورسعيد', 'الإسماعيلية', 'السويس', 'الفيوم', 'بني سويف', 'المنيا', 'أسيوط', 'سوهاج', 'قنا', 'الأقصر', 'أسوان', 'البحر الأحمر', 'مطروح', 'الوادي الجديد', 'شمال سيناء', 'جنوب سيناء'])))) +
+    fld('s_area', 'المنطقة', inp('s_area', s.area, 'list="dl_area"') + dl('dl_area', uniq(live.map(function (x) { return x.area; })))) +
+    fld('s_address', 'العنوان', inp('s_address', s.address)) + fld('s_phone', 'هاتف المدرسة', inp('s_phone', s.phone, 'dir="ltr" inputmode="tel"'), 'موبايل 01xxxxxxxxx أو أرضي بالكود 02xxxxxxxx') +
+    fld('s_email', 'البريد', inp('s_email', s.email, 'dir="ltr" type="email"')) +
+    fld('s_status', 'الحالة', '<select class="in" id="s_status">' + opts(S.d.statuses.map(function (x) { return [x, x + ' – ' + STATUS_AR[x]]; }), s.status, 'بدون حالة') + '</select>') +
+    fld('s_dist', 'التوريد', '<select class="in" id="s_dist">' + opts(live.filter(function (x) { return x.org_type === 'موزع'; }).map(function (x) { return [x.id, 'عبر ' + x.name]; }), s.distributor_id, 'مباشر') + '</select>') +
+    fld('s_stages', 'المراحل الفرنسية', inp('s_stages', s.stages, 'placeholder="مثال: KG، ابتدائي، إعدادي"')) + fld('s_students', 'عدد الطلاب (تقريبي)', inp('s_students', s.students, 'inputmode="numeric"')) + '</div>' +
+    fld('s_notes', 'ملاحظات', '<textarea class="in" id="s_notes">' + h(s.notes) + '</textarea>') +
+    '<div class="f row"><label class="row small"><input type="checkbox" id="s_review" ' + (s.needs_review ? 'checked' : '') + '> تحتاج مراجعة</label>' + inp('s_rnote', s.review_note, 'placeholder="سبب المراجعة" style="flex:1"') + '</div>' +
+    '<div class="row"><button class="btn p" id="s_save" onclick="saveSchool()">حفظ</button><button class="btn" onclick="goBack()">إلغاء</button></div></div>';
+}
+function saveSchool(confirmDup) {
+  var b = $('#s_save'); busy(b, true);
+  var p = { id: S.p.id || '', name: val('s_name'), code: val('s_code'), org_type: val('s_org'), kind: val('s_kind'), governorate: val('s_gov'), area: val('s_area'), address: val('s_address'),
+    phone: val('s_phone'), email: val('s_email'), status: val('s_status'), distributor_id: val('s_dist'), stages: val('s_stages'), students: val('s_students'), notes: val('s_notes'),
+    needs_review: val('s_review') ? 'نعم' : '', review_note: val('s_rnote'), confirm_duplicate: !!confirmDup };
+  call('saveSchool', p).then(function (r) {
+    busy(b, false);
+    if (r.duplicate) {
+      $('#ferr').innerHTML = '<div class="note warn"><b>يوجد مدرسة باسم مشابه:</b><br>' + r.duplicate.map(function (d) { return '<a href="#" onclick="go(\'school\',{id:\'' + d.id + '\'});return false">' + h(d.name) + '</a> ' + h([d.governorate, d.area].filter(Boolean).join(' · ')); }).join('<br>') +
+        '<div class="row" style="margin-top:8px"><button class="btn s" onclick="saveSchool(true)">ليست نفس المدرسة – احفظ كمدرسة جديدة</button></div></div>';
+      window.scrollTo(0, 0); return;
+    }
+    upsert(S.d.schools, r); index(); toast('تم الحفظ');
+    S.back.pop(); go('school', { id: r.id }, true);
+  }).catch(function (e) { busy(b, false); $('#ferr').innerHTML = '<div class="note bad">' + h(e.message) + '</div>'; window.scrollTo(0, 0); });
+}
+
+/* ================= pickers ================= */
+function pickerInput(id, ph) { return '<input class="in" id="' + id + '" placeholder="' + h(ph) + '" autocomplete="off"><ul class="hide" id="' + id + '_l"></ul>'; }
+function attachPicker(id, source, onPick) {
+  var inp = document.getElementById(id), ul = document.getElementById(id + '_l');
+  if (!inp) return;
+  var items = [], at = -1;
+  function show() {
+    items = source(inp.value).slice(0, 30); at = -1;
+    ul.innerHTML = items.map(function (it, i) { return '<li data-i="' + i + '"><div>' + h(it.label) + '</div>' + (it.sub ? '<div class="xs muted">' + h(it.sub) + '</div>' : '') + '</li>'; }).join('') || '<li class="muted small">لا توجد نتائج</li>';
+    ul.classList.remove('hide');
+  }
+  function pick(it) { inp.value = it.label; inp.dataset.id = it.id; ul.classList.add('hide'); onPick(it); }
+  inp.addEventListener('input', function () { delete inp.dataset.id; show(); });
+  inp.addEventListener('focus', show);
+  inp.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowDown') { at = Math.min(at + 1, items.length - 1); } else if (e.key === 'ArrowUp') { at = Math.max(at - 1, 0); }
+    else if (e.key === 'Enter' && at >= 0) { e.preventDefault(); pick(items[at]); return; } else return;
+    $$('li', ul).forEach(function (li, i) { li.classList.toggle('on', i === at); });
+  });
+  ul.addEventListener('mousedown', function (e) { var li = e.target.closest('li[data-i]'); if (li) { e.preventDefault(); pick(items[+li.dataset.i]); } });
+  inp.addEventListener('blur', function () { setTimeout(function () { ul.classList.add('hide'); }, 150); });
+}
+function schoolSource(q) {
+  return S.d.schools.filter(function (s) { return !s.archived && s.org_type !== 'موزع' && match(q, [s.name, s.code, s.area]); })
+    .sort(function (a, b) { return a.name.localeCompare(b.name, 'ar'); }).map(function (s) { return { id: s.id, label: s.name, sub: [s.code, s.governorate, s.area, s.status].filter(Boolean).join(' · ') }; });
+}
+function bookSource(q) {
+  return S.d.books.filter(function (b) { return !b.archived && match(q, [b.title, b.series, b.publisher, b.isbn, b.old_names]); })
+    .map(function (b) { return { id: b.id, label: b.title, sub: [b.publisher, b.series, b.level ? 'مستوى ' + b.level : '', b.component].filter(Boolean).join(' · ') }; });
+}
+
+/* ================= contacts ================= */
+function viewContacts() {
+  var f = S.f, list = S.d.contacts.filter(function (c) { return !c.archived && match(f.cq || '', [c.name, c.school, c.mobile, c.mobile2, c.role, c.email]); })
+    .sort(function (a, b) { return (a.school || 'ي').localeCompare(b.school || 'ي', 'ar') || a.name.localeCompare(b.name, 'ar'); });
+  var shown = list.slice(0, S.limit);
+  return pageTop('جهات الاتصال', list.length + ' شخص', '<button class="btn" onclick="exportContacts()">تصدير Excel</button><button class="btn p" onclick="contactModal()">+ جهة اتصال</button>') +
+    '<div class="card pad sec"><input class="in" id="cq" placeholder="بحث بالاسم أو المدرسة أو الرقم" value="' + h(f.cq || '') + '"></div><div class="card scroll"><table class="t cards"><thead><tr><th>الاسم</th><th>المدرسة</th><th>الموبايل</th><th></th></tr></thead><tbody>' +
+    shown.map(function (c) { return '<tr><td><b>' + h(c.name) + '</b><div class="xs muted">' + h(c.role) + '</div></td><td class="small">' + (c.school_id ? '<a href="#" onclick="go(\'school\',{id:\'' + c.school_id + '\'});return false">' + h(c.school) + '</a>' : '<span class="muted">' + (h(c.notes) || '—') + '</span>') + '</td><td>' + phoneLinks(c.mobile) + '</td><td><button class="btn g s" onclick="contactModal(\'' + c.id + '\')">تعديل</button></td></tr>'; }).join('') +
+    '</tbody></table>' + (list.length ? '' : '<div class="empty">لا توجد نتائج</div>') + '</div>' + (list.length > shown.length ? '<p style="text-align:center"><button class="btn" onclick="S.limit+=200;render()">عرض المزيد (' + (list.length - shown.length) + ')</button></p>' : '');
+}
+AFTER.contacts = function () {
+  var q = $('#cq'), timer;
+  q.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(function () { S.f.cq = q.value; var pos = q.selectionStart; render(); var n = $('#cq'); n.focus(); n.setSelectionRange(pos, pos); }, 250); });
+};
+function exportContacts() {
+  exportXlsx('جهات الاتصال', ['الاسم', 'الوظيفة', 'المدرسة', 'الموبايل', 'موبايل آخر', 'واتساب', 'البريد', 'ملاحظات', 'آخر تواصل'],
+    S.d.contacts.filter(function (c) { return !c.archived && match(S.f.cq || '', [c.name, c.school, c.mobile, c.mobile2, c.role]); }).map(function (c) { return [c.name, c.role, c.school, c.mobile, c.mobile2, c.whatsapp, c.email, c.notes, c.last_contact]; }));
+}
+function modal(html) {
+  closeModal();
+  var m = document.createElement('div'); m.className = 'modal'; m.id = 'modal'; m.innerHTML = '<div role="dialog">' + html + '</div>';
+  m.addEventListener('mousedown', function (e) { if (e.target === m) closeModal(); });
+  document.body.appendChild(m);
+}
+function closeModal() { var m = $('#modal'); if (m) m.remove(); }
+function contactModal(id, schoolId) {
+  var c = id ? S.d.contacts.filter(function (x) { return x.id === id; })[0] : { school_id: schoolId || '' };
+  var sc = c.school_id ? X.school[c.school_id] : null;
+  modal('<h3>' + (id ? 'تعديل جهة اتصال' : 'جهة اتصال جديدة') + '</h3><div id="cerr"></div>' +
+    '<div class="f"><label class="l" for="c_name">الاسم *</label><input class="in" id="c_name" value="' + h(c.name) + '"></div>' +
+    '<div class="f pick"><label class="l" for="c_school">المدرسة</label>' + pickerInput('c_school', 'ابحث باسم المدرسة') + '</div>' +
+    '<div class="f"><label class="l" for="c_role">الوظيفة</label><input class="in" id="c_role" list="dl_role" value="' + h(c.role) + '"><datalist id="dl_role">' + ROLES.map(function (r) { return '<option value="' + r + '">'; }).join('') + '</datalist></div>' +
+    '<div class="grid g2" style="gap:8px"><div class="f"><label class="l" for="c_mobile">الموبايل</label><input class="in" dir="ltr" inputmode="tel" id="c_mobile" value="' + h(c.mobile) + '"></div><div class="f"><label class="l" for="c_mobile2">رقم آخر</label><input class="in" dir="ltr" inputmode="tel" id="c_mobile2" value="' + h(c.mobile2) + '"></div></div>' +
+    '<div class="f"><label class="l" for="c_wa">واتساب (لو مختلف عن الموبايل)</label><input class="in" dir="ltr" inputmode="tel" id="c_wa" value="' + h(c.whatsapp && c.whatsapp !== c.mobile ? c.whatsapp : '') + '"></div>' +
+    '<div class="f"><label class="l" for="c_email">البريد</label><input class="in" dir="ltr" type="email" id="c_email" value="' + h(c.email) + '"></div>' +
+    '<div class="f"><label class="l" for="c_notes">ملاحظات</label><textarea class="in" id="c_notes">' + h(c.notes) + '</textarea></div>' +
+    '<div class="row"><button class="btn p" id="c_save" onclick="saveContact(\'' + (id || '') + '\')">حفظ</button><button class="btn" onclick="closeModal()">إلغاء</button>' + (id && S.me.role === 'admin' ? '<button class="btn d" style="margin-inline-start:auto" onclick="closeModal();archive(\'Contacts\',\'' + id + '\')">أرشفة</button>' : '') + '</div>');
+  var cs = $('#c_school'); if (sc) { cs.value = sc.name; cs.dataset.id = sc.id; }
+  attachPicker('c_school', schoolSource, function () {});
+  $('#c_name').focus();
+}
+function saveContact(id, confirmDup) {
+  var b = $('#c_save'), cs = $('#c_school'); busy(b, true);
+  if (cs.value.trim() && !cs.dataset.id) { busy(b, false); $('#cerr').innerHTML = '<div class="note bad">اختر المدرسة من القائمة، أو امسح الخانة لحفظ الشخص بدون مدرسة</div>'; return; }
+  var mobile = val('c_mobile');
+  call('saveContact', { id: id, name: val('c_name'), school_id: cs.value.trim() ? cs.dataset.id : '', role: val('c_role'), mobile: mobile, mobile2: val('c_mobile2'), whatsapp: val('c_wa') || mobile, email: val('c_email'), notes: val('c_notes'), confirm_duplicate: !!confirmDup })
+    .then(function (r) {
+      busy(b, false);
+      if (r.duplicate) { $('#cerr').innerHTML = '<div class="note warn">نفس الرقم مسجل لـ: ' + r.duplicate.map(function (d) { return h(d.name) + (d.school ? ' (' + h(d.school) + ')' : ''); }).join('، ') + '<div><button class="btn s" style="margin-top:6px" onclick="saveContact(\'' + id + '\',true)">احفظ على أي حال</button></div></div>'; return; }
+      upsert(S.d.contacts, r); index(); closeModal(); toast('تم الحفظ'); render();
+    }).catch(function (e) { busy(b, false); $('#cerr').innerHTML = '<div class="note bad">' + h(e.message) + '</div>'; });
+}
+
+/* ================= visits ================= */
+function viewVisitForm() {
+  var sid = S.p.school || '', s = sid ? X.school[sid] : null;
+  return pageTop('تسجيل زيارة / تواصل', s ? h(s.name) : 'زيارة أو مكالمة أو رسالة مع مدرسة') + '<div class="card pad" style="max-width:820px"><div id="verr"></div>' +
+    '<div class="f pick"><label class="l" for="v_school">المدرسة *</label>' + pickerInput('v_school', 'ابحث باسم المدرسة أو الكود') + '</div>' +
+    '<div class="grid g3" style="gap:8px"><div class="f"><label class="l" for="v_date">التاريخ *</label><input class="in" type="date" id="v_date" value="' + today() + '" max="' + today() + '"></div>' +
+    '<div class="f"><label class="l" for="v_channel">نوع التواصل</label><select class="in" id="v_channel">' + opts(CHANNELS, 'زيارة') + '</select></div>' +
+    '<div class="f"><label class="l" for="v_purpose">الهدف</label><select class="in" id="v_purpose">' + opts(PURPOSES, '', '—') + '</select></div></div>' +
+    '<div class="f"><label class="l">قابلت / تواصلت مع</label><div id="v_people_box" class="row small"></div><input class="in" id="v_people_extra" placeholder="أسماء أخرى (اختياري)" style="margin-top:6px"></div>' +
+    '<div class="f"><label class="l">الكتب المعروضة</label><div id="v_books"></div><button class="btn s" type="button" onclick="addVisitBook()">+ كتاب</button></div>' +
+    '<div class="f"><label class="l" for="v_outcome">النتيجة باختصار</label><input class="in" id="v_outcome" placeholder="مثال: طلبوا عينة من Astérisque 1 و2"></div>' +
+    '<div class="f"><label class="l" for="v_notes">التقرير / الملاحظات</label><textarea class="in" id="v_notes" rows="5" placeholder="تفاصيل الزيارة، المنافسين، احتياجات المدرسة…"></textarea></div>' +
+    '<div class="f"><label class="l" for="v_files">مرفقات (تقرير PDF أو Word أو صور)</label><input class="in" id="v_files" type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,image/*"><div class="hint">الصور بتتصغر تلقائيًا قبل الرفع. الحد الأقصى 5 ميجابايت للملف.</div></div>' +
+    '<div class="grid g3" style="gap:8px"><div class="f"><label class="l" for="v_status">حالة المدرسة بعد التواصل</label><select class="in" id="v_status">' + opts(S.d.statuses.map(function (x) { return [x, x + ' – ' + STATUS_AR[x]]; }), '', 'بدون تغيير' + (s && s.status ? ' (' + s.status + ')' : '')) + '</select></div>' +
+    '<div class="f"><label class="l" for="v_next">موعد التواصل القادم</label><input class="in" type="date" id="v_next" min="' + today() + '"><div class="row xs" style="margin-top:4px">' + [3, 7, 14, 30].map(function (n) { return '<button type="button" class="btn s" onclick="$(\'#v_next\').value=addDays(today(),' + n + ')">بعد ' + n + ' يوم</button>'; }).join('') + '</div></div>' +
+    '<div class="f"><label class="l" for="v_fu">المطلوب في المتابعة</label><input class="in" id="v_fu" placeholder="مثال: الاتصال بعد إرسال العينة"></div></div>' +
+    '<div class="row"><button class="btn p" id="v_save" onclick="saveVisit()">حفظ</button><button class="btn" onclick="goBack()">إلغاء</button><span id="v_prog" class="small muted"></span></div></div>';
+}
+AFTER.visitNew = function () {
+  attachPicker('v_school', schoolSource, function (it) { visitPeople(it.id); });
+  var sid = S.p.school; if (sid && X.school[sid]) { var i = $('#v_school'); i.value = X.school[sid].name; i.dataset.id = sid; visitPeople(sid); }
+  addVisitBook();
+};
+function visitPeople(sid) {
+  var box = $('#v_people_box'), cs = X.contactsBy[sid] || [];
+  box.innerHTML = cs.length ? cs.map(function (c) { return '<label class="chip" style="font-weight:500"><input type="checkbox" name="vp" value="' + h(c.name) + '"> ' + h(c.name) + '</label>'; }).join('') : '<span class="muted xs">لا توجد جهات اتصال مسجلة لهذه المدرسة</span>';
+}
+var vbCount = 0;
+function addVisitBook() {
+  var n = ++vbCount, wrap = document.createElement('div'); wrap.className = 'row'; wrap.style.marginBottom = '6px'; wrap.dataset.vb = n;
+  wrap.innerHTML = '<div class="pick" style="flex:1;min-width:220px">' + pickerInput('vb_' + n, 'ابحث في الكتالوج أو اكتب عنوانًا') + '</div><select class="in" style="width:auto" id="vbo_' + n + '" aria-label="النتيجة">' + opts(OUTCOMES, 'عُرض') + '</select><button class="btn g s d" type="button" onclick="this.parentNode.remove()" aria-label="حذف">✕</button>';
+  $('#v_books').appendChild(wrap); attachPicker('vb_' + n, bookSource, function () {});
+}
+function saveVisit() {
+  var b = $('#v_save'), si = $('#v_school'), err = $('#verr');
+  if (!si.dataset.id) { err.innerHTML = '<div class="note bad">اختر المدرسة من القائمة</div>'; window.scrollTo(0, 0); return; }
+  var people = $$('input[name=vp]:checked').map(function (x) { return x.value; }); if (val('v_people_extra')) people.push(val('v_people_extra'));
+  var books = $$('[data-vb]').map(function (w) { var i = $('input', w); return { book_id: i.dataset.id || '', title: i.dataset.id ? '' : i.value.trim(), outcome: $('select', w).value }; }).filter(function (x) { return x.book_id || x.title; });
+  var files = Array.prototype.slice.call($('#v_files').files || []);
+ var big = files.filter(function (f) { return f.size > MAX_FILE && !/^image\/(jpeg|png|webp)$/i.test(f.type); });
+  if (big.length) { err.innerHTML = '<div class="note bad">ملفات أكبر من 5 ميجابايت (قسّمها أو صغّرها قبل الرفع): ' + h(big.map(function (f) { return f.name; }).join('، ')) + '</div>'; return; }
+  busy(b, true);
+  call('saveVisit', { school_id: si.dataset.id, date: val('v_date'), channel: val('v_channel'), purpose: val('v_purpose'), people: people.join('، '), books: books,
+    outcome: val('v_outcome'), notes: val('v_notes'), status_after: val('v_status'), next_date: val('v_next'), followup_title: val('v_fu') })
+    .then(function (r) {
+      S.d.visits.push(r.visit); upsert(S.d.schools, r.school); if (r.followup) S.d.followups.push(r.followup);
+      r.schoolBooks.forEach(function (x) { S.d.schoolBooks.push(x); }); index();
+      return uploadAll(files, r.visit.school_id, r.visit.id, r.visit.date, $('#v_prog')).then(function (n) {
+        toast('تم حفظ ال' + r.visit.channel + (n ? ' و' + n + ' مرفق' : '') + (r.followup ? '، والمتابعة يوم ' + fd(r.followup.due) : ''));
+        S.back.pop(); go('school', { id: r.visit.school_id, tab: 'visits' }, true);
+      });
+    }).catch(function (e) { busy(b, false); err.innerHTML = '<div class="note bad">' + h(e.message) + '</div>'; window.scrollTo(0, 0); });
+}
+var MAX_FILE = 5 * 1024 * 1024;
+/** Every photo is re-encoded (max 1800px, JPEG 82%) before upload; the smaller of the two versions is sent. */
+function shrinkImage(f) {
+  return new Promise(function (res) {
+    if (!/^image\/(jpeg|png|webp)$/i.test(f.type)) return res(f);
+    var img = new Image(), url = URL.createObjectURL(f);
+    img.onload = function () {
+      var sc = Math.min(1, 1800 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      c.toBlob(function (bl) { URL.revokeObjectURL(url); res(bl && bl.size < f.size ? new File([bl], f.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' }) : f); }, 'image/jpeg', 0.82);
+    };
+    img.onerror = function () { res(f); }; img.src = url;
+  });
+}
+function toBase64(f) { return new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { res(String(r.result).split(',')[1]); }; r.onerror = rej; r.readAsDataURL(f); }); }
+function uploadAll(files, schoolId, visitId, date, prog) {
+  var done = 0, failed = [];
+  return files.reduce(function (p, f, i) {
+    return p.then(function () {
+      if (prog) prog.textContent = 'رفع الملف ' + (i + 1) + ' من ' + files.length + '…';
+      return shrinkImage(f).then(function (g) {
+        if (g.size > MAX_FILE) throw new Error('أكبر من 5 ميجابايت');
+        return toBase64(g).then(function (data) { return call('uploadFile', { school_id: schoolId, visit_id: visitId || '', name: g.name, mime: g.type, data: data, prefix: date || '' }); });
+      }).then(function (rec) { S.d.files.push(rec); done++; if (visitId) S.d.visits.forEach(function (v) { if (v.id === visitId) v.files = String(done); }); })
+        .catch(function (e) { failed.push(f.name + ': ' + e.message); });
+    });
+  }, Promise.resolve()).then(function () {
+    index(); if (prog) prog.textContent = '';
+    if (failed.length) toast('لم يُرفع: ' + failed.join(' · '), true);
+    return done;
+  });
+}
+function uploadSchoolFiles(sid) {
+  var files = Array.prototype.slice.call($('#sfFiles').files || []); if (!files.length) { toast('اختر ملفات أولًا', true); return; }
+  var b = $('#sfUp'); busy(b, true, 'جارٍ الرفع…');
+  uploadAll(files, sid, '', today(), $('#sfProg')).then(function (n) { toast('تم رفع ' + n + ' ملف'); render(); });
+}
+function showVisit(id) {
+  var v = S.d.visits.filter(function (x) { return x.id === id; })[0]; if (!v) return;
+  var vf = X.filesByVisit[v.id] || [];
+  modal('<h3>' + h(v.channel) + ' · ' + fd(v.date) + '</h3><p class="b" style="margin:0"><a href="#" onclick="closeModal();go(\'school\',{id:\'' + v.school_id + '\'});return false">' + h(v.school) + '</a></p>' +
+    [['قابلت', v.people], ['الهدف', v.purpose], ['النتيجة', v.outcome], ['الكتب المعروضة', v.books], ['التقرير / الملاحظات', v.notes], ['الحالة', v.status_after ? (v.status_before || 'بدون') + ' ← ' + v.status_after : ''], ['موعد التواصل القادم', v.next_date ? fd(v.next_date) : ''], ['سجلها', v.created_by + ' · ' + v.created_at]]
+      .filter(function (r) { return r[1]; }).map(function (r) { return '<div style="margin-top:10px"><div class="muted xs">' + r[0] + '</div><div class="small" style="white-space:pre-wrap">' + h(r[1]) + '</div></div>'; }).join('') +
+    '<div style="margin-top:12px"><div class="muted xs">المرفقات</div><div class="row">' + (vf.map(fileLink).join('') || '<span class="small muted">لا يوجد</span>') + '</div>' +
+    '<div class="row" style="margin-top:8px"><input class="in" style="flex:1" type="file" id="vmFiles" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,image/*"><button class="btn s" id="vmUp" onclick="addVisitFiles(\'' + v.id + '\')">رفع</button></div><div id="vmProg" class="xs muted"></div></div>' +
+    '<div class="row" style="margin-top:14px"><button class="btn" onclick="closeModal()">إغلاق</button>' + (S.me.role === 'admin' ? '<button class="btn d" style="margin-inline-start:auto" onclick="closeModal();archive(\'Visits\',\'' + v.id + '\')">أرشفة</button>' : '') + '</div>');
+}
+function addVisitFiles(id) {
+  var v = S.d.visits.filter(function (x) { return x.id === id; })[0], files = Array.prototype.slice.call($('#vmFiles').files || []);
+  if (!files.length) return; var b = $('#vmUp'); busy(b, true, '…');
+  uploadAll(files, v.school_id, v.id, v.date, $('#vmProg')).then(function (n) { toast('تم رفع ' + n + ' ملف'); showVisit(id); });
+}
+function viewVisits() {
+  var f = S.f, list = S.d.visits.filter(function (v) { return !v.archived && (!f.vch || v.channel === f.vch) && (!f.vfrom || v.date >= f.vfrom) && (!f.vto || v.date <= f.vto) && match(f.vq || '', [v.school, v.people, v.outcome, v.notes, v.books]); })
+    .sort(function (a, b) { return (b.date + b.created_at).localeCompare(a.date + a.created_at); });
+  return pageTop('الزيارات والتقارير', list.length + ' سجل', '<button class="btn" onclick="exportVisits()">تصدير Excel</button><button class="btn p" onclick="go(\'visitNew\')">+ تسجيل زيارة</button>') +
+    '<div class="card pad sec"><div class="grid g4" style="gap:8px"><input class="in" id="vq" placeholder="بحث في المدرسة أو التقرير" value="' + h(f.vq || '') + '"><select class="in" id="vch" aria-label="نوع التواصل">' + opts(CHANNELS, f.vch, 'كل أنواع التواصل') + '</select>' +
+    '<input class="in" type="date" id="vfrom" value="' + h(f.vfrom || '') + '" aria-label="من تاريخ"><input class="in" type="date" id="vto" value="' + h(f.vto || '') + '" aria-label="إلى تاريخ"></div></div>' +
+    '<div class="card list">' + (list.slice(0, S.limit).map(visitRow).join('') || '<div class="empty">لا توجد زيارات مسجلة</div>') + '</div>' +
+    (list.length > S.limit ? '<p style="text-align:center"><button class="btn" onclick="S.limit+=200;render()">عرض المزيد</button></p>' : '');
+}
+AFTER.visits = function () {
+  var q = $('#vq'), timer;
+  q.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(function () { S.f.vq = q.value; var pos = q.selectionStart; render(); var n = $('#vq'); n.focus(); n.setSelectionRange(pos, pos); }, 300); });
+  ['vch', 'vfrom', 'vto'].forEach(function (k) { $('#' + k).addEventListener('change', function (e) { S.f[k] = e.target.value; render(); }); });
+};
+function exportVisits() {
+  var f = S.f;
+  exportXlsx('الزيارات', ['التاريخ', 'نوع التواصل', 'المدرسة', 'قابلت', 'الهدف', 'الكتب المعروضة', 'النتيجة', 'التقرير', 'الحالة بعد', 'موعد التواصل القادم', 'المرفقات', 'سجلها'],
+    S.d.visits.filter(function (v) { return !v.archived && (!f.vch || v.channel === f.vch) && (!f.vfrom || v.date >= f.vfrom) && (!f.vto || v.date <= f.vto) && match(f.vq || '', [v.school, v.people, v.outcome, v.notes]); })
+      .map(function (v) { return [v.date, v.channel, v.school, v.people, v.purpose, v.books, v.outcome, v.notes, v.status_after, v.next_date, v.files, v.created_by]; }));
+}
+
+/* ================= follow-ups ================= */
+function viewFollowups() {
+  var t = today(), tab = S.f.fuTab || 'today', all = S.d.followups.filter(function (f) { return !f.archived; });
+  var open = all.filter(function (f) { return f.state === 'مفتوحة'; });
+  var sets = { today: open.filter(function (f) { return f.due === t; }), overdue: open.filter(function (f) { return f.due < t; }), week: open.filter(function (f) { return f.due > t && f.due <= addDays(t, 7); }), open: open, done: all.filter(function (f) { return f.state !== 'مفتوحة'; }) };
+  var list = sets[tab].slice().sort(function (a, b) { return tab === 'done' ? (b.done_at || '').localeCompare(a.done_at || '') : a.due.localeCompare(b.due); });
+  var tabs = [['today', 'اليوم'], ['overdue', 'متأخرة'], ['week', 'الأسبوع القادم'], ['open', 'كل المفتوحة'], ['done', 'المنتهية']];
+  return pageTop('المتابعات', 'مواعيد التواصل القادمة مع المدارس', '<button class="btn" onclick="exportFollowups()">تصدير Excel</button><button class="btn p" onclick="fuModal()">+ متابعة</button>') +
+    '<div class="tabs">' + tabs.map(function (x) { return '<button class="' + (tab === x[0] ? 'on' : '') + '" onclick="S.f.fuTab=\'' + x[0] + '\';render()">' + x[1] + ' (' + sets[x[0]].length + ')</button>'; }).join('') + '</div>' +
+    '<div class="card list">' + (list.slice(0, S.fuLimit).map(fuRow).join('') || '<div class="empty">لا توجد متابعات هنا</div>') + '</div>' +
+    (list.length > S.fuLimit ? '<p class="small muted" style="text-align:center;margin-bottom:4px">بتعرض ' + S.fuLimit + ' من ' + list.length + '</p><p style="text-align:center;margin-top:0"><button class="btn" onclick="S.fuLimit+=300;render()">عرض المزيد (' + (list.length - S.fuLimit) + ')</button></p>' : '');
+}
+function exportFollowups() {
+  exportXlsx('المتابعات', ['الموعد', 'الحالة', 'المطلوب', 'المدرسة', 'الشخص', 'ملاحظات', 'أنشأها', 'تمت في', 'أنهاها'],
+    S.d.followups.filter(function (f) { return !f.archived; }).sort(function (a, b) { return a.due.localeCompare(b.due); }).map(function (f) { return [f.due, f.state, f.title, f.school, f.contact, f.notes, f.created_by, f.done_at, f.done_by]; }));
+}
+function fuApply(r) { upsert(S.d.followups, r.followup); upsert(S.d.schools, r.school); index(); render(); }
+function fuDo(id, op, btn) { busy(btn, true, '…'); call('followupAction', { id: id, op: op }).then(function (r) { toast(op === 'done' ? 'تمت المتابعة ✓' : 'تم'); fuApply(r); }).catch(function (e) { fail(e, btn); }); }
+function fuPostpone(id) {
+  var f = S.d.followups.filter(function (x) { return x.id === id; })[0];
+  modal('<h3>تأجيل: ' + h(f.title) + '</h3><p class="small muted">' + h(f.school) + ' · الموعد الحالي ' + fd(f.due) + '</p><div class="row">' + [1, 3, 7, 14, 30].map(function (n) { return '<button class="btn" onclick="fuPost(\'' + id + '\',addDays(today(),' + n + '))">' + (n === 1 ? 'غدًا' : 'بعد ' + n + ' يوم') + '</button>'; }).join('') +
+    '</div><div class="row" style="margin-top:10px"><input class="in" type="date" id="fp_to" style="width:auto" min="' + today() + '"><button class="btn p" onclick="if($(\'#fp_to\').value)fuPost(\'' + id + '\',$(\'#fp_to\').value)">تأجيل لهذا اليوم</button></div>' +
+    '<div class="row" style="margin-top:14px"><button class="btn" onclick="closeModal()">إغلاق</button><button class="btn d" style="margin-inline-start:auto" onclick="closeModal();fuDo(\'' + id + '\',\'cancel\')">إلغاء المتابعة</button></div>');
+}
+function fuPost(id, to) { closeModal(); call('followupAction', { id: id, op: 'postpone', to: to }).then(function (r) { toast('تم التأجيل إلى ' + fd(to)); fuApply(r); }).catch(fail); }
+function fuModal(schoolId) {
+  var s = schoolId ? X.school[schoolId] : null;
+  modal('<h3>متابعة جديدة</h3><div id="fuerr"></div><div class="f pick"><label class="l" for="fu_school">المدرسة *</label>' + pickerInput('fu_school', 'ابحث باسم المدرسة') + '</div>' +
+    '<div class="f"><label class="l" for="fu_title">المطلوب *</label><input class="in" id="fu_title" placeholder="مثال: الاتصال بالمشرفة لتأكيد موعد العرض"></div>' +
+    '<div class="f"><label class="l" for="fu_due">الموعد *</label><input class="in" type="date" id="fu_due" value="' + addDays(today(), 3) + '"><div class="row xs" style="margin-top:4px">' + [0, 1, 3, 7, 14].map(function (n) { return '<button class="btn s" type="button" onclick="$(\'#fu_due\').value=addDays(today(),' + n + ')">' + (n === 0 ? 'اليوم' : n === 1 ? 'غدًا' : 'بعد ' + n + ' يوم') + '</button>'; }).join('') + '</div></div>' +
+    '<div class="f"><label class="l" for="fu_contact">الشخص (اختياري)</label><input class="in" id="fu_contact" list="dl_fuc"><datalist id="dl_fuc"></datalist></div>' +
+    '<div class="f"><label class="l" for="fu_notes">ملاحظات</label><textarea class="in" id="fu_notes" rows="2"></textarea></div>' +
+    '<div class="row"><button class="btn p" id="fu_save" onclick="saveFollowup()">حفظ</button><button class="btn" onclick="closeModal()">إلغاء</button></div>');
+  var fill = function (sid) { $('#dl_fuc').innerHTML = (X.contactsBy[sid] || []).map(function (c) { return '<option value="' + h(c.name) + '">'; }).join(''); };
+  attachPicker('fu_school', schoolSource, function (it) { fill(it.id); });
+  if (s) { var i = $('#fu_school'); i.value = s.name; i.dataset.id = s.id; fill(s.id); $('#fu_title').focus(); }
+}
+function saveFollowup() {
+  var b = $('#fu_save'), si = $('#fu_school');
+  if (!si.dataset.id) { $('#fuerr').innerHTML = '<div class="note bad">اختر المدرسة من القائمة</div>'; return; }
+  busy(b, true);
+  call('saveFollowup', { school_id: si.dataset.id, title: val('fu_title'), due: val('fu_due'), contact: val('fu_contact'), notes: val('fu_notes') })
+    .then(function (r) { S.d.followups.push(r); index(); closeModal(); toast('تمت إضافة المتابعة يوم ' + fd(r.due)); render(); })
+    .catch(function (e) { busy(b, false); $('#fuerr').innerHTML = '<div class="note bad">' + h(e.message) + '</div>'; });
+}
+
+/* ================= catalog ================= */
+function viewCatalog() {
+  var q = S.f.bq || '', books = S.d.books.filter(function (b) { return !b.archived && match(q, [b.title, b.series, b.publisher, b.isbn, b.old_names, b.level]); });
+  var pubs = {};
+  books.forEach(function (b) { var p = b.publisher || 'بدون ناشر محدد'; pubs[p] = pubs[p] || {}; (pubs[p][b.series] = pubs[p][b.series] || []).push(b); });
+  return pageTop('الناشرون والكتب', books.length + ' كتاب', '<button class="btn" onclick="exportCatalog()">تصدير Excel</button><button class="btn p" onclick="bookModal()">+ كتاب</button>') +
+    '<div class="card pad sec"><input class="in" id="bq" placeholder="بحث بالعنوان أو السلسلة أو الناشر أو ISBN" value="' + h(q) + '"></div>' +
+    Object.keys(pubs).sort().map(function (p) {
+      return '<div class="card sec"><h2>' + h(p) + '</h2><div class="list">' + Object.keys(pubs[p]).sort().map(function (se) {
+        var list = pubs[p][se], used = Object.keys(X.series[se] || {}).length, b0 = list[0];
+        return '<details><summary class="row" style="cursor:pointer"><b>' + h(se) + '</b><span class="chip">' + h(b0.type) + '</span><span class="xs muted">' + list.length + ' كتاب' + (used ? ' · تستخدمها ' + used + ' مدرسة' : '') + '</span>' + (b0.old_names ? '<span class="xs muted">الاسم القديم: ' + h(b0.old_names) + '</span>' : '') + '</summary>' +
+          '<div class="scroll"><table class="t" style="margin-top:6px"><tbody>' + list.map(function (b) { return '<tr><td class="xs">' + h(b.level) + '</td><td class="small">' + h(b.title) + (b.notes ? '<div class="xs" style="color:var(--bad)">' + h(b.notes) + '</div>' : '') + '</td><td class="xs muted">' + h(b.component) + '</td><td class="xs ltr">' + h(b.isbn) + '</td><td><button class="btn g s" onclick="bookModal(\'' + b.id + '\')">تعديل</button></td></tr>'; }).join('') + '</tbody></table></div></details>';
+      }).join('') + '</div></div>';
+    }).join('');
+}
+AFTER.catalog = function () {
+  var q = $('#bq'), timer;
+  q.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(function () { S.f.bq = q.value; var pos = q.selectionStart; render(); var n = $('#bq'); n.focus(); n.setSelectionRange(pos, pos); }, 300); });
+};
+function exportCatalog() {
+  exportXlsx('الكتالوج', ['الناشر', 'السلسلة', 'نوع المادة', 'المستوى', 'CEFR', 'المكوّن', 'العنوان', 'ISBN', 'أسماء قديمة', 'ملاحظات'],
+    S.d.books.filter(function (b) { return !b.archived; }).map(function (b) { return [b.publisher, b.series, b.type, b.level, b.cefr, b.component, b.title, b.isbn, b.old_names, b.notes]; }));
+}
+function bookModal(id) {
+  var b = id ? X.book[id] : {};
+  var f = function (k, l, v, x) { return '<div class="f"><label class="l" for="bk_' + k + '">' + l + '</label><input class="in" id="bk_' + k + '" value="' + h(v) + '" ' + (x || '') + '></div>'; };
+  modal('<h3>' + (id ? 'تعديل كتاب' : 'كتاب جديد') + '</h3><div id="bkerr"></div>' + f('title', 'العنوان *', b.title) + '<div class="grid g2" style="gap:8px">' +
+    f('series', 'السلسلة *', b.series, 'list="dl_ser"') + f('publisher', 'الناشر', b.publisher, 'list="dl_pub"') +
+    '<div class="f"><label class="l" for="bk_type">نوع المادة</label><select class="in" id="bk_type">' + opts(['منهج', 'قصص', 'DELF / امتحانات', 'مواد إضافية'], b.type, '—') + '</select></div>' +
+    f('level', 'المستوى', b.level) + f('cefr', 'CEFR', b.cefr) + f('component', 'المكوّن', b.component) + f('isbn', 'ISBN', b.isbn, 'dir="ltr"') + f('old_names', 'أسماء قديمة للسلسلة', b.old_names) + '</div>' +
+    '<datalist id="dl_ser">' + uniq(S.d.books.map(function (x) { return x.series; })).map(function (x) { return '<option value="' + h(x) + '">'; }).join('') + '</datalist><datalist id="dl_pub">' + uniq(S.d.books.map(function (x) { return x.publisher; })).map(function (x) { return '<option value="' + h(x) + '">'; }).join('') + '</datalist>' +
+    '<div class="row"><button class="btn p" id="bk_save" onclick="saveBook(\'' + (id || '') + '\')">حفظ</button><button class="btn" onclick="closeModal()">إلغاء</button></div>');
+}
+function saveBook(id) {
+  var b = $('#bk_save'); busy(b, true);
+  var p = { id: id }; ['title', 'series', 'publisher', 'type', 'level', 'cefr', 'component', 'isbn', 'old_names'].forEach(function (k) { p[k] = val('bk_' + k); });
+  call('saveBook', p).then(function (r) { upsert(S.d.books, r); index(); closeModal(); toast('تم الحفظ'); render(); }).catch(function (e) { busy(b, false); $('#bkerr').innerHTML = '<div class="note bad">' + h(e.message) + '</div>'; });
+}
+
+/* ================= Excel ================= */
+function exportXlsx(title, header, rows) {
+  var name = 'RedseaConnect_' + title + '_' + today() + '.xlsx';
+  try {
+    if (!window.XLSX) throw new Error('no lib');
+    var ws = XLSX.utils.aoa_to_sheet([header].concat(rows.map(function (r) { return r.map(function (v) { return v === undefined || v === null ? '' : String(v); }); })));
+    ws['!cols'] = header.map(function (x) { return { wch: Math.max(12, Math.min(40, x.length + 6)) }; });
+    var wb = XLSX.utils.book_new(); wb.Workbook = { Views: [{ RTL: true }] }; XLSX.utils.book_append_sheet(wb, ws, title.slice(0, 30));
+    XLSX.writeFile(wb, name);
+    toast('تم تجهيز ملف Excel (' + rows.length + ' صف)');
+  } catch (e) {
+    toast('جارٍ تجهيز الملف على Google Drive…');
+    call('exportToDrive', { title: title, header: header, rows: rows }).then(function (r) {
+      modal('<h3>ملف التصدير جاهز</h3><p class="small">تم حفظه في فولدر «تصديرات» على Drive.</p><div class="row"><a class="btn p" target="_blank" href="' + h(r.url) + '">تحميل Excel</a><a class="btn" target="_blank" href="' + h(r.open) + '">فتح في Google Sheets</a><button class="btn" onclick="closeModal()">إغلاق</button></div>');
+    }).catch(fail);
+  }
+}
+var IMPORT = {
+  schools: { label: 'مدارس', map: { name: ['الاسم', 'اسم المدرسة', 'المدرسة', 'school', 'name', 'school name'], code: ['الكود', 'code', 'id'], kind: ['نوع المدرسة', 'النوع', 'type'], governorate: ['المحافظة', 'governorate', 'gov'], area: ['المنطقة', 'area', 'district', 'الحي'], address: ['العنوان', 'address'], phone: ['الهاتف', 'هاتف المدرسة', 'التليفون', 'phone', 'tel'], email: ['البريد', 'الإيميل', 'email'], status: ['الحالة', 'status'], stages: ['المراحل', 'المراحل الفرنسية', 'stages'], students: ['عدد الطلاب', 'students'], notes: ['ملاحظات', 'notes'] } },
+  contacts: { label: 'جهات اتصال', map: { name: ['الاسم', 'اسم الشخص', 'name', 'contact'], school: ['المدرسة', 'اسم المدرسة', 'school'], role: ['الوظيفة', 'role', 'position'], mobile: ['الموبايل', 'رقم الموبايل', 'mobile', 'phone', 'الهاتف', 'رقم الهاتف'], mobile2: ['موبايل آخر', 'رقم آخر', 'mobile 2', 'mobile2'], whatsapp: ['واتساب', 'whatsapp'], email: ['البريد', 'الإيميل', 'email'], notes: ['ملاحظات', 'notes'] } }
+};
+function viewExcel() {
+  var admin = S.me.role === 'admin';
+  var exp = [['المدارس', 'S.f={};exportSchools()'], ['جهات الاتصال', 'S.f.cq=\'\';exportContacts()'], ['الزيارات والتقارير', 'S.f.vq=S.f.vch=S.f.vfrom=S.f.vto=\'\';exportVisits()'], ['المتابعات', 'exportFollowups()'], ['كتب المدارس', 'exportSchoolBooks()'], ['الكتالوج', 'exportCatalog()']];
+  return pageTop('استيراد وتصدير Excel') + '<div class="grid g2"><div class="card sec"><h2>تصدير</h2><div class="pad row">' + exp.map(function (e) { return '<button class="btn" onclick="' + e[1] + '">' + e[0] + '</button>'; }).join('') + '<p class="hint" style="width:100%">كل ملف بيتصدر بالبيانات الحالية كاملة. من صفحة المدارس تقدر تصدّر نتيجة الفلاتر بس.</p></div></div>' +
+    '<div class="card sec"><h2>استيراد</h2><div class="pad">' + (admin ? '<div class="f"><label class="l" for="imKind">نوع البيانات</label><select class="in" id="imKind">' + opts([['schools', 'مدارس'], ['contacts', 'جهات اتصال']], S.f.imKind || 'schools') + '</select></div>' +
+      '<div class="f"><label class="l" for="imFile">ملف Excel</label><input class="in" type="file" id="imFile" accept=".xlsx,.xls,.csv"><div class="hint">الصف الأول يكون عناوين الأعمدة (مثل: الاسم، المحافظة، المنطقة، الهاتف). <a href="#" onclick="importTemplate();return false">تحميل نموذج جاهز</a></div></div>' +
+      '<button class="btn p" id="imPrev" onclick="importPreview()">معاينة قبل الحفظ</button><div class="hint" style="margin-top:8px">الاستيراد بيضيف الصفوف الجديدة بس. أي صف مكرر أو فيه خطأ بيتعرض عليك وما بيتحفظش، ومفيش أي بيانات موجودة بتتغير.</div>' : '<p class="muted small">الاستيراد متاح للـ Admin فقط.</p>') + '</div></div></div><div id="imOut"></div>';
+}
+function exportSchoolBooks() {
+  exportXlsx('كتب المدارس', ['المدرسة', 'العلاقة', 'السلسلة', 'الكتاب', 'العام الدراسي', 'المرحلة', 'النتيجة', 'المصدر', 'ملاحظات'],
+    S.d.schoolBooks.filter(function (r) { return !r.archived; }).map(function (r) { return [r.school, r.relation, r.series, r.title, r.year, r.stage, r.outcome, r.source, r.notes]; }));
+}
+function importTemplate() {
+  var k = val('imKind'), m = IMPORT[k].map;
+  exportXlsx('نموذج استيراد ' + IMPORT[k].label, Object.keys(m).map(function (f) { return m[f][0]; }), []);
+}
+var IM = null;
+function importPreview() {
+  var file = $('#imFile').files[0], kind = val('imKind'), out = $('#imOut'), b = $('#imPrev');
+  S.f.imKind = kind;
+  if (!file) { toast('اختر ملف Excel', true); return; }
+  if (!window.XLSX) { toast('تعذر تحميل أداة قراءة Excel، تأكد من الإنترنت', true); return; }
+  busy(b, true, 'جارٍ القراءة…');
+  file.arrayBuffer().then(function (buf) {
+    var wb = XLSX.read(buf, { type: 'array' }), ws = wb.Sheets[wb.SheetNames[0]];
+    var raw = XLSX.utils.sheet_to_json(ws, { defval: '', raw: false });
+    if (!raw.length) throw new Error('الملف فارغ');
+    var heads = Object.keys(raw[0]), map = IMPORT[kind].map, colFor = {};
+    Object.keys(map).forEach(function (f) { heads.forEach(function (hd) { if (!colFor[f] && map[f].indexOf(norm(hd).trim()) >= 0 || map[f].map(norm).indexOf(norm(hd).trim()) >= 0) colFor[f] = colFor[f] || hd; }); });
+    if (!colFor.name) throw new Error('لم أجد عمود «الاسم» في الملف. الأعمدة الموجودة: ' + heads.join('، '));
+    var rows = raw.map(function (r) { var o = {}; Object.keys(colFor).forEach(function (f) { o[f] = r[colFor[f]]; }); return o; });
+    IM = { kind: kind, rows: rows, fileName: file.name, colFor: colFor, ignored: heads.filter(function (x) { return Object.keys(colFor).map(function (f) { return colFor[f]; }).indexOf(x) < 0; }) };
+    return call('importRows', { kind: kind, rows: rows, dryRun: true, fileName: file.name });
+  }).then(function (r) {
+    busy(b, false); IM.preview = r;
+    var c = r.counts;
+    out.innerHTML = '<div class="card sec"><h2>معاينة: ' + h(IM.fileName) + '</h2><div class="pad"><div class="row"><span class="chip st-Active">جديد: ' + c['جديد'] + '</span><span class="chip st-Negotiating">مكرر: ' + c['مكرر'] + '</span><span class="chip st-Lost">خطأ: ' + c['خطأ'] + '</span></div>' +
+      '<p class="small">الأعمدة المستخدمة: ' + Object.keys(IM.colFor).map(function (f) { return h(IM.colFor[f]); }).join('، ') + (IM.ignored.length ? '<br><span class="muted">أعمدة لن تُستورد: ' + h(IM.ignored.join('، ')) + '</span>' : '') + '</p>' +
+      (r.preview.length > 300 ? '<div class="note warn">الجدول تحت بيعرض <b>معاينة أول 300 صف من ' + r.preview.length + '</b>. الأرقام فوق وزرار الإضافة بيشملوا الملف كله. حمّل «تقرير المعاينة الكامل» لمراجعة كل الصفوف قبل الإضافة.</div>' : '') +
+      (c['جديد'] ? '<button class="btn p" id="imGo" onclick="importCommit()">إضافة ' + c['جديد'] + ' صف جديد (من الملف كله)</button>' : '<p class="muted">لا توجد صفوف جديدة للإضافة.</p>') +
+      '<button class="btn" style="margin-inline-start:8px" onclick="importReport()">تحميل تقرير المعاينة الكامل (' + r.preview.length + ' صف)</button></div><div class="scroll"><table class="t"><thead><tr><th>الصف</th><th>الحالة</th><th>الاسم</th><th>تفاصيل</th><th>ملاحظة</th></tr></thead><tbody>' +
+      r.preview.slice(0, 300).map(function (x) { return '<tr><td class="xs">' + x.line + '</td><td><span class="chip ' + (x.state === 'جديد' ? 'st-Active' : x.state === 'مكرر' ? 'st-Negotiating' : 'st-Lost') + '">' + x.state + '</span></td><td class="small">' + h(x.data.name) + '</td><td class="xs muted">' + h([x.data.school, x.data.governorate, x.data.area, x.data.mobile || x.data.phone].filter(Boolean).join(' · ')) + '</td><td class="xs">' + h(x.note) + '</td></tr>'; }).join('') + '</tbody></table></div></div>';
+  }).catch(function (e) { busy(b, false); toast(e.message, true); });
+}
+function importReport() {
+  exportXlsx('تقرير الاستيراد', ['الصف', 'الحالة', 'ملاحظة'].concat(Object.keys(IM.colFor)), IM.preview.preview.map(function (x) { return [x.line, x.state, x.note].concat(Object.keys(IM.colFor).map(function (f) { return x.data[f]; })); }));
+}
+function importCommit() {
+  var b = $('#imGo'); busy(b, true, 'جارٍ الإضافة…');
+  call('importRows', { kind: IM.kind, rows: IM.rows, dryRun: false, fileName: IM.fileName }).then(function (r) {
+    toast('تمت إضافة ' + r.added + ' صف'); $('#imOut').innerHTML = '<div class="note ok">تمت إضافة ' + r.added + ' صف جديد. المدارس المضافة عليها علامة «تحتاج مراجعة».</div>';
+    return load();
+  }).catch(function (e) { fail(e, b); });
+}
+
+/* ================= review & admin ================= */
+function viewReview() {
+  if (S.me.role !== 'admin') return pageTop('مراجعة البيانات') + '<div class="empty">متاح للـ Admin فقط</div>';
+  var st = S.f.rvState || 'مفتوح', kinds = {};
+  S.d.review.filter(function (r) { return r.state === st; }).forEach(function (r) { (kinds[r.kind] = kinds[r.kind] || []).push(r); });
+  var detail = function (txt) {
+    var d; try { d = JSON.parse(txt); } catch (e) { return h(txt); }
+    var parts = [];
+    Object.keys(d || {}).forEach(function (k) { var v = d[k]; if (v === null || v === '' || k === 'source') return; parts.push(Array.isArray(v) ? v.map(function (x) { return typeof x === 'object' ? Object.keys(x).map(function (q) { return x[q]; }).filter(function (q) { return typeof q === 'string' && q.length < 80 && !/^[0-9a-f-]{36}$/.test(q); }).join(' · ') : x; }).join(' | ') : typeof v === 'object' ? JSON.stringify(v) : v); });
+    return h(parts.join(' — '));
+  };
+  return pageTop('بنود تحتاج قرارك', 'نتائج مراجعة البيانات قبل الاستيراد. تسجيل قرارك هنا لا يغيّر أي بيانات تلقائيًا.') +
+    '<div class="tabs">' + ['مفتوح', 'تم الحل', 'تم التجاهل'].map(function (x) { return '<button class="' + (st === x ? 'on' : '') + '" onclick="S.f.rvState=\'' + x + '\';render()">' + x + ' (' + S.d.review.filter(function (r) { return r.state === x; }).length + ')</button>'; }).join('') + '</div>' +
+    (Object.keys(kinds).sort().map(function (k) {
+      return '<div class="card sec"><h2>' + h(k) + ' <span class="chip">' + kinds[k].length + '</span></h2><div class="list">' + kinds[k].map(function (r) {
+        return '<div><div class="b small">' + h(r.title) + '</div><div class="xs muted">' + detail(r.details) + '</div>' + (r.school_id && X.school[r.school_id] ? '<a class="xs" href="#" onclick="go(\'school\',{id:\'' + r.school_id + '\'});return false">فتح المدرسة: ' + h(X.school[r.school_id].name) + '</a>' : '') +
+          (r.decision ? '<div class="xs">القرار: ' + h(r.decision) + ' — ' + h(r.decided_by) + '</div>' : '') +
+          '<div class="row" style="margin-top:6px"><input class="in" style="flex:1;min-height:32px;padding:4px 8px" id="rd_' + r.id + '" placeholder="قرارك أو ملاحظتك" value="' + h(r.decision) + '">' +
+          (st !== 'تم الحل' ? '<button class="btn s p" onclick="decide(\'' + r.id + '\',\'تم الحل\')">تم الحل</button>' : '') + (st !== 'تم التجاهل' ? '<button class="btn s" onclick="decide(\'' + r.id + '\',\'تم التجاهل\')">تجاهل</button>' : '') + (st !== 'مفتوح' ? '<button class="btn s" onclick="decide(\'' + r.id + '\',\'مفتوح\')">إعادة فتح</button>' : '') + '</div></div>';
+      }).join('') + '</div></div>';
+    }).join('') || '<div class="empty">لا توجد بنود</div>');
+}
+function decide(id, state) {
+  call('decideReview', { id: id, state: state, decision: val('rd_' + id) }).then(function (r) { upsert(S.d.review, r); toast('تم تسجيل القرار'); render(); }).catch(fail);
+}
+function viewUsers() {
+  if (S.me.role !== 'admin') return pageTop('المستخدمون') + '<div class="empty">متاح للـ Admin فقط</div>';
+  return pageTop('المستخدمون والسجل', '', (S.d.sheetUrl ? '<a class="btn" target="_blank" href="' + h(S.d.sheetUrl) + '">ملف البيانات (Google Sheets)</a><a class="btn" target="_blank" href="' + h(S.d.folderUrl) + '">فولدر المرفقات</a>' : '')) +
+    '<div class="grid g2"><div class="card sec"><h2>المستخدمون</h2><div class="list" id="ulist"><div class="empty">جارٍ التحميل…</div></div></div>' +
+    '<div class="card sec"><h2>إضافة مستخدم</h2><div class="pad"><div id="uerr"></div><div class="f"><label class="l" for="u_name">الاسم</label><input class="in" id="u_name"></div><div class="f"><label class="l" for="u_email">البريد (يُستخدم لتسجيل الدخول)</label><input class="in" dir="ltr" type="email" id="u_email"></div>' +
+    '<div class="f"><label class="l" for="u_role">الدور</label><select class="in" id="u_role">' + opts([['assistant', 'Office Assistant'], ['admin', 'Admin']], 'assistant') + '</select></div><button class="btn p" id="u_save" onclick="addUser()">إنشاء (بكلمة مرور مؤقتة)</button></div></div></div>' +
+    '<div class="card sec"><h2>سجل التعديلات (آخر 400)<span class="act xs muted">كل إضافة وتعديل باسم من قام به</span></h2><div class="scroll"><table class="t"><thead><tr><th>الوقت</th><th>المستخدم</th><th>الإجراء</th><th>التفاصيل</th></tr></thead><tbody id="logrows"><tr><td colspan="4" class="empty">جارٍ التحميل…</td></tr></tbody></table></div></div>' +
+    '<div class="card pad sec small"><b>النسخ الاحتياطي:</b> كل يوم جمعة بتتعمل نسخة كاملة من ملف البيانات تلقائيًا في فولدر «النسخ الاحتياطية» (بيتحفظ آخر 12 نسخة). وكمان Google Sheets بيحتفظ بكل التعديلات في «سجل النسخ» (File ← Version history).</div>';
+}
+AFTER.users = function () {
+  call('users').then(function (us) {
+    $('#ulist').innerHTML = us.map(function (u) { return '<div class="row"><div><b>' + h(u.name) + '</b> <span class="chip">' + (u.role === 'admin' ? 'Admin' : 'Office Assistant') + '</span>' + (u.active !== 'نعم' ? ' <span class="chip st-Lost">موقوف</span>' : '') + '<div class="xs muted ltr">' + h(u.email) + '</div><div class="xs muted">آخر دخول: ' + (u.last_login || 'لم يدخل بعد') + '</div></div><span style="margin-inline-start:auto" class="row"><button class="btn s" onclick="resetPw(\'' + u.id + '\',\'' + h(u.name) + '\')">كلمة مرور جديدة</button>' + (u.id !== S.me.id ? '<button class="btn s g" onclick="toggleUser(\'' + u.id + '\')">' + (u.active === 'نعم' ? 'إيقاف' : 'تفعيل') + '</button>' : '') + '</span></div>'; }).join('');
+  }).catch(fail);
+  call('log').then(function (rows) {
+    $('#logrows').innerHTML = rows.map(function (r) { return '<tr><td class="xs" style="white-space:nowrap">' + h(r.at) + '</td><td class="small">' + h(r.user) + '</td><td class="small">' + h(r.action) + '<div class="xs muted">' + h(r.table) + '</div></td><td class="xs">' + fmtLog(r.details) + '</td></tr>'; }).join('') || '<tr><td colspan="4" class="empty">لا يوجد</td></tr>';
+  }).catch(fail);
+};
+var FIELD_AR = { status: 'الحالة', needs_review: 'تحتاج مراجعة', review_note: 'سبب المراجعة', archived: 'مؤرشف', name: 'الاسم', code: 'الكود', org_type: 'النوع',
+  kind: 'نوع المدرسة', governorate: 'المحافظة', area: 'المنطقة', address: 'العنوان', phone: 'الهاتف', email: 'البريد', stages: 'المراحل', students: 'عدد الطلاب',
+  distributor_id: 'الموزع', distributor: 'الموزع', notes: 'ملاحظات', school: 'المدرسة', school_id: 'المدرسة', role: 'الوظيفة / الدور', mobile: 'الموبايل', mobile2: 'موبايل آخر',
+  whatsapp: 'واتساب', relation: 'العلاقة بالكتاب', year: 'العام الدراسي', stage: 'المرحلة', outcome: 'النتيجة', state: 'الحالة', due: 'الموعد', title: 'العنوان / المطلوب',
+  contact: 'الشخص', decision: 'القرار', active: 'نشط', must_change: 'كلمة مرور مؤقتة', followup: 'متابعة', series: 'السلسلة', publisher: 'الناشر', isbn: 'ISBN', level: 'المستوى' };
+/** «سجل التعديلات»: shows {field, from, to} changes as «الحالة: من … إلى …». */
+function fmtLog(t) {
+  if (!t) return '';
+  var d; try { d = JSON.parse(t); } catch (e) { return '<span class="muted">' + h(String(t).slice(0, 300)) + '</span>'; }
+  if (!d || typeof d !== 'object' || !Object.keys(d).length) return ''; // rows written by v1 hold an empty {}
+  var list = d.changes || (d.field ? [d] : null);
+  if (!list) return '<span class="muted">' + h(String(t).slice(0, 300)) + '</span>';
+  return list.map(function (c) {
+    var v = function (x) { return x === '' || x === undefined ? '<span class="muted">فارغ</span>' : '«' + h(String(x).slice(0, 120)) + '»'; };
+    return (c.record ? '<span class="muted">' + h(c.record) + ' · </span>' : '') + '<b>' + h(FIELD_AR[c.field] || c.field) + '</b>: من ' + v(c.from) + ' إلى ' + v(c.to);
+  }).join('<br>');
+}
+function showPw(title, pw, name) {
+  modal('<h3>' + title + '</h3><p class="small">كلمة المرور المؤقتة لـ <b>' + h(name) + '</b>:</p><p><code style="font-size:20px;background:var(--b0);padding:6px 12px;border-radius:8px" class="ltr">' + h(pw) + '</code></p><p class="small muted">انسخها الآن وأرسلها له بشكل خاص؛ لن تظهر مرة أخرى. عند أول دخول هيُطلب منه اختيار كلمة مرور خاصة به.<br>رابط البرنامج هو نفس الرابط اللي أنت فاتحه دلوقتي.</p><button class="btn p" onclick="closeModal();render()">تم</button>');
+}
+function addUser() {
+  var b = $('#u_save'); busy(b, true);
+  call('saveUser', { name: val('u_name'), email: val('u_email'), role: val('u_role') }).then(function (r) { busy(b, false); showPw('تم إنشاء المستخدم', r.password, r.user.name); })
+    .catch(function (e) { busy(b, false); $('#uerr').innerHTML = '<div class="note bad">' + h(e.message) + '</div>'; });
+}
+function resetPw(id, name) { if (!confirm('إنشاء كلمة مرور مؤقتة جديدة لـ ' + name + '؟')) return; call('resetPassword', { id: id }).then(function (r) { showPw('كلمة مرور جديدة', r.password, name); }).catch(fail); }
+function toggleUser(id) { call('toggleUser', { id: id }).then(function () { render(); }).catch(fail); }
+
+window.addEventListener('load', function () { start(); });
+</script>
+
+</body></html>
