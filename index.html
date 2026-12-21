@@ -207,7 +207,8 @@ function dueChip(iso) {
 }
 /* An empty status means «not classified yet» (غير مصنّف): it is kept empty in the sheet and shown as the fifth status. */
 var UNCLASSIFIED = 'غير مصنّف';
-function stChip(s) { return s ? '<span class="chip st-' + s.split(' ')[0] + '">' + h(s) + '</span>' : '<span class="chip st-None">' + UNCLASSIFIED + '</span>'; }
+/* Statuses are stored in English in the sheet and shown in Arabic (مستهدف، عميل حالي، مرفوض، متوقف، غير مصنّف). */
+function stChip(s) { return s ? '<span class="chip st-' + s.split(' ')[0] + '" title="' + h(s) + '">' + h(STATUS_AR[s] || s) + '</span>' : '<span class="chip st-None">' + UNCLASSIFIED + '</span>'; }
 function phoneLinks(p) {
   if (!p) return '';
   return '<span class="ltr small">' + h(p) + '</span> <a class="btn g s" href="tel:' + h(p) + '" target="_top">اتصال</a> <a class="btn g s" target="_blank" href="https://wa.me/' + h(p.replace(/\D/g, '')) + '">واتساب</a>';
@@ -507,7 +508,7 @@ function viewSchools() {
     '<div class="card pad sec"><div class="grid g4" style="gap:8px"><input class="in" id="fq" placeholder="بحث بالاسم أو الكود أو المنطقة أو المشرف أو الرقم" value="' + h(f.q || '') + '" style="grid-column:span 2">' +
     '<select class="in" id="fgov" aria-label="المحافظة">' + opts(uniq(live.map(function (s) { return s.governorate; })), f.gov, 'كل المحافظات') + '</select>' +
     '<select class="in" id="farea" aria-label="المنطقة">' + opts(areas, f.area, 'كل المناطق') + '</select>' +
-    '<select class="in" id="fstatus" aria-label="الحالة">' + opts(S.d.statuses.map(function (s) { return [s, s + ' – ' + STATUS_AR[s]]; }).concat([['-', UNCLASSIFIED]]), f.status, 'كل الحالات') + '</select>' +
+    '<select class="in" id="fstatus" aria-label="الحالة">' + opts(S.d.statuses.map(function (s) { return [s, STATUS_AR[s]]; }).concat([['-', UNCLASSIFIED]]), f.status, 'كل الحالات') + '</select>' +
     '<select class="in" id="fflag" aria-label="العلامة">' + opts(flagList(), f.flag, 'كل العلامات') + '</select>' +
     '<select class="in" id="fkind" aria-label="نوع المدرسة">' + opts(uniq(live.map(function (s) { return s.kind; })), f.kind, 'كل الأنواع') + '</select>' +
     '<select class="in" id="fseries" aria-label="السلسلة المستخدمة">' + opts(Object.keys(X.series).sort(), f.series, 'كل السلاسل المستخدمة') + '</select>' +
