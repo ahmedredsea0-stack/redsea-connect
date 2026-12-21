@@ -219,6 +219,7 @@ function index() {
   d.visits.forEach(function (v) { if (!v.archived) push(X.visitsBy, v.school_id, v); });
   d.followups.forEach(function (f) { if (!f.archived) push(X.fuBy, f.school_id, f); });
   d.files.forEach(function (f) { if (f.archived) return; push(X.filesBy, f.school_id, f); push(X.filesByVisit, f.visit_id, f); });
+  d.samples = d.samples || []; X.samplesBy = {}; d.samples.forEach(function (x) { if (!x.archived) push(X.samplesBy, x.school_id, x); });
   X.series = {};
   d.schoolBooks.forEach(function (r) { if (r.archived || r.relation !== 'مستخدم حاليًا' || !r.series) return; (X.series[r.series] = X.series[r.series] || {})[r.school_id] = 1; });
 }
@@ -240,6 +241,7 @@ var NAV = [
   ['contacts', 'Contacts', 'جهات الاتصال', 'M16 11c1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 3-1.34 3-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5C15 14.17 10.33 13 8 13zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z'],
   ['visits', 'Visits & Reports', 'الزيارات والتقارير', 'M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z'],
   ['followups', 'Follow-ups', 'المتابعات', 'M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z'],
+  ['samples', 'Samples', 'العينات', 'M20 6h-8l-2-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-6 10H6v-2h8v2zm4-4H6v-2h12v2z'],
   ['catalog', 'Publishers & Books', 'الناشرون والكتب', 'M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z'],
   ['excel', 'Import / Export', 'استيراد وتصدير Excel', 'M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z'],
   ['review', 'Data review', 'بنود تحتاج قرارك', 'M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z', 'admin'],
@@ -273,7 +275,7 @@ function pageTop(title, sub, actions) {
 
 function go(view, p, noPush) {
   if (!noPush && S.view && (S.view !== view || JSON.stringify(S.p) !== JSON.stringify(p || {}))) S.back.push([S.view, S.p]);
-  if (['home', 'schools', 'contacts', 'visits', 'followups', 'catalog', 'excel', 'review', 'users', 'more'].indexOf(view) >= 0) S.back = [];
+  if (['home', 'schools', 'contacts', 'visits', 'followups', 'samples', 'catalog', 'excel', 'review', 'users', 'more'].indexOf(view) >= 0) S.back = [];
   S.view = view; S.p = p || {}; S.limit = 100; S.fuLimit = 300;
   render(); window.scrollTo(0, 0);
 }
@@ -282,7 +284,7 @@ function render() {
   if (!S.me) return;
   if (S.me.must_change) { document.body.innerHTML = viewAccount(true); return; }
   var V = { home: viewHome, schools: viewSchools, school: viewSchool, schoolForm: viewSchoolForm, contacts: viewContacts, visits: viewVisits,
-    visitNew: viewVisitForm, followups: viewFollowups, catalog: viewCatalog, excel: viewExcel, review: viewReview, users: viewUsers,
+    visitNew: viewVisitForm, followups: viewFollowups, samples: viewSamples, catalog: viewCatalog, excel: viewExcel, review: viewReview, users: viewUsers,
     account: viewAccount, more: viewMore }[S.view] || viewHome;
   var html;
   try { html = V(); } catch (e) { html = '<div class="note bad">حدث خطأ في عرض الصفحة: ' + h(e.message) + '</div>'; console.error(e); }
@@ -545,7 +547,7 @@ function viewSchool() {
       var items = sb.filter(function (x) { return x.relation === r; });
       var groups = {};
       items.forEach(function (x) { (groups[x.series || 'بدون سلسلة'] = groups[x.series || 'بدون سلسلة'] || []).push(x); });
-      return '<div class="card sec"><h2>' + r + ' <span class="chip">' + items.length + '</span>' + (r === 'مستخدم حاليًا' ? '<span class="xs muted">الكتب التي تدرّسها المدرسة</span>' : r === 'معروض' ? '<span class="xs muted">عرضناها في زيارات</span>' : r === 'مختار' ? '<span class="xs muted">اختارتها المدرسة للعام القادم</span>' : '') + '</h2><div class="list">' +
+      return '<div class="card sec"><h2>' + r + ' <span class="chip">' + items.length + '</span>' + (r === 'مستخدم حاليًا' ? '<span class="xs muted">الكتب التي تدرّسها المدرسة</span>' : r === 'معروض' ? '<span class="xs muted">عرضناها في زيارات</span>' : r === 'مختار' ? '<span class="xs muted">اختارتها المدرسة للعام القادم</span>' : r === 'عينة' ? '<span class="xs muted">سبنا منها عينة في المدرسة</span>' : '') + '</h2><div class="list">' +
         (Object.keys(groups).sort().map(function (g) {
           return '<div><div class="b small">' + h(g) + '</div>' + groups[g].map(function (x) {
             return '<div class="row small" style="padding:3px 0"><span>' + h(x.title) + '</span>' + (x.year ? '<span class="chip">' + h(x.year) + '</span>' : '') + (x.outcome ? '<span class="muted xs">' + h(x.outcome) + '</span>' : '') + (!x.book_id ? '<span class="chip flag" title="' + h(x.notes) + '">غير مربوط بالكتالوج</span>' : '') +
@@ -556,12 +558,14 @@ function viewSchool() {
       '<select class="in" id="sbRel" aria-label="العلاقة">' + opts(S.d.relations, 'مستخدم حاليًا') + '</select><input class="in" id="sbYear" placeholder="العام الدراسي مثل 2026/2027"><input class="in" id="sbStage" placeholder="المرحلة / الصف (اختياري)">' +
       '<button class="btn p" id="sbAdd" onclick="addSchoolBook(\'' + s.id + '\')">إضافة</button></div></div></div>';
   } else if (tab === 'visits') {
-    body = '<div class="card pad"><div class="tl">' + (visits.map(function (v) {
+    var samples = (X.samplesBy[s.id] || []).slice().sort(sampleOrder);
+    body = (s.org_type === 'موزع' ? '' : '<div class="row sec"><button class="btn p" id="smBtn" onclick="sampleModal(\'' + s.id + '\')">+ سجّل عينة</button></div>') + '<div class="card pad"><div class="tl">' + (visits.map(function (v) {
       var vf = X.filesByVisit[v.id] || [];
       return '<div><div class="row"><b>' + fd(v.date) + ' · ' + h(v.channel) + '</b>' + (v.purpose ? '<span class="chip">' + h(v.purpose) + '</span>' : '') + (v.status_after ? '<span class="xs muted">الحالة ← ' + h(v.status_after) + '</span>' : '') + '<button class="btn g s" style="margin-inline-start:auto" onclick="showVisit(\'' + v.id + '\')">التفاصيل</button></div>' +
         (v.people ? '<div class="small muted">قابلت: ' + h(v.people) + '</div>' : '') + (v.outcome ? '<div class="small"><b>النتيجة:</b> ' + h(v.outcome) + '</div>' : '') + (v.notes ? '<div class="small" style="white-space:pre-wrap">' + h(v.notes) + '</div>' : '') +
         (v.books ? '<div class="xs muted" style="white-space:pre-wrap">📚 ' + h(v.books) + '</div>' : '') + (vf.length ? '<div class="row xs">' + vf.map(fileLink).join('') + '</div>' : '') + '<div class="xs muted">سجلها ' + h(v.created_by) + '</div></div>';
-    }).join('') || '<div class="empty">لم تُسجل زيارات بعد</div>') + '</div></div>';
+    }).join('') || '<div class="empty">لم تُسجل زيارات بعد</div>') + '</div></div>' +
+      '<div class="card sec" id="samplesCard" style="margin-top:12px"><h2>العينات <span class="chip">' + samples.length + '</span></h2><div class="list">' + (samples.map(function (x) { return sampleRow(x, false); }).join('') || '<div class="empty">لم تُسجل عينات لهذه المدرسة</div>') + '</div></div>';
   } else if (tab === 'followups') {
     body = '<div class="card list">' + (fus.map(fuRow).join('') || '<div class="empty">لا توجد متابعات</div>') + '</div>';
   } else if (tab === 'files') {
@@ -594,7 +598,7 @@ function toggleReview(id, on) {
 function archive(table, id, restore) {
   if (!confirm(restore ? 'استرجاع هذا السجل؟' : 'إخفاء (أرشفة) هذا السجل؟ لن يُحذف، ويمكن استرجاعه لاحقًا.')) return;
   call('archive', { table: table, id: id, restore: !!restore }).then(function (r) {
-    var key = { Schools: 'schools', Contacts: 'contacts', SchoolBooks: 'schoolBooks', Files: 'files', Visits: 'visits', Followups: 'followups', Books: 'books' }[table];
+    var key = { Schools: 'schools', Contacts: 'contacts', SchoolBooks: 'schoolBooks', Files: 'files', Visits: 'visits', Followups: 'followups', Books: 'books', Samples: 'samples' }[table];
     upsert(S.d[key], r); index(); toast(restore ? 'تم الاسترجاع' : 'تمت الأرشفة'); render();
   }).catch(fail);
 }
@@ -930,6 +934,55 @@ function saveFollowup() {
   call('saveFollowup', { school_id: si.dataset.id, title: val('fu_title'), due: val('fu_due'), contact: val('fu_contact'), notes: val('fu_notes') })
     .then(function (r) { S.d.followups.push(r); index(); closeModal(); toast('تمت إضافة المتابعة يوم ' + fd(r.due)); render(); })
     .catch(function (e) { busy(b, false); $('#fuerr').innerHTML = '<div class="note bad">' + h(e.message) + '</div>'; });
+}
+
+/* ================= samples ================= */
+function sampleOrder(a, b) { return ((b.date || '0000') + b.created_at).localeCompare((a.date || '0000') + a.created_at); }
+function sampleRow(x, withSchool) {
+  var c = x.contact_id ? S.d.contacts.filter(function (k) { return k.id === x.contact_id; })[0] : null;
+  return '<div data-sample="' + x.id + '"><div class="row"><b>' + (x.date ? fd(x.date) : '<span class="muted">التاريخ مش محدد</span>') + '</b><span class="small">' + h(x.book) + '</span>' +
+    (x.needs_confirm ? '<span class="chip flag">محتاجة تأكيد</span>' : '') + (x.pending ? '<span class="chip">في الانتظار</span>' : '') +
+    (S.me.role === 'admin' && !x.pending ? '<button class="btn g s d" style="margin-inline-start:auto" onclick="archive(\'Samples\',\'' + x.id + '\')">أرشفة</button>' : '') + '</div>' +
+    (withSchool ? '<div class="small">' + (x.school_id && X.school[x.school_id] ? '<a href="#" onclick="go(\'school\',{id:\'' + x.school_id + '\',tab:\'visits\'});return false">' + h(x.school) + '</a>' : h(x.school) + ' <span class="muted xs">(مش مربوطة بمدرسة)</span>') + '</div>' : '') +
+    '<div class="small muted">المشرف: ' + h(x.contact || '—') + (c && c.mobile ? ' · <span class="ltr">' + h(c.mobile) + '</span>' : '') + (x.series ? ' · ' + h(x.series) : '') + (x.year ? ' · ' + h(x.year) : '') + '</div>' +
+    (x.date_note ? '<div class="xs muted">' + h(x.date_note) + '</div>' : '') + (x.needs_confirm && x.confirm_note ? '<div class="xs" style="color:var(--warn,#a15c00)">' + h(x.confirm_note) + '</div>' : '') +
+    (x.notes ? '<div class="small" style="white-space:pre-wrap">' + h(x.notes) + '</div>' : '') + '<div class="xs muted">سجلها ' + h(x.created_by) + '</div></div>';
+}
+function viewSamples() {
+  var all = S.d.samples.filter(function (x) { return !x.archived; }).sort(sampleOrder), need = all.filter(function (x) { return x.needs_confirm; });
+  return pageTop('العينات', all.length + ' عينة') +
+    '<div class="card sec"><h2>محتاجة تأكيد <span class="chip">' + need.length + '</span><span class="xs muted">مشرف أو كتاب أو مدرسة مش موجودين في البرنامج، أو تاريخ مش محدد</span></h2><div class="list">' + (need.map(function (x) { return sampleRow(x, true); }).join('') || '<div class="empty">مفيش عينات محتاجة تأكيد</div>') + '</div></div>' +
+    '<div class="card sec"><h2>كل العينات <span class="chip">' + all.length + '</span></h2><div class="list">' + (all.map(function (x) { return sampleRow(x, true); }).join('') || '<div class="empty">لم تُسجل عينات بعد</div>') + '</div></div>';
+}
+function sampleModal(schoolId) {
+  var s = X.school[schoolId], cs = X.contactsBy[schoolId] || [];
+  modal('<h3>سجّل عينة</h3><div class="small muted" style="margin-bottom:8px">' + h(s.name) + '</div><div id="smerr"></div>' +
+    '<div class="f"><label class="l" for="sm_date">التاريخ *</label><input class="in" type="date" id="sm_date" value="' + today() + '" max="' + today() + '"></div>' +
+    '<div class="f"><label class="l" for="sm_contact">المشرف *</label><select class="in" id="sm_contact">' + (cs.length ? '<option value="">— اختر —</option>' : '') +
+      cs.map(function (c) { return '<option value="' + c.id + '">' + h(c.name) + (c.mobile ? ' · ' + h(c.mobile) : '') + '</option>'; }).join('') + '<option value="__new">اسم مش موجود في القايمة…</option></select>' +
+      '<input class="in" id="sm_contact_new" placeholder="اكتب اسم المشرف" style="margin-top:6px' + (cs.length ? ';display:none' : '') + '"></div>' +
+    '<div class="f pick"><label class="l" for="sm_book">الكتاب *</label>' + pickerInput('sm_book', 'ابحث في الكتالوج (اسم الكتاب أو السلسلة)') + '<div class="hint">لو الكتاب مش في الكتالوج اكتب اسمه، وهيتسجل «محتاجة تأكيد».</div></div>' +
+    '<div class="f"><label class="l" for="sm_notes">ملاحظات</label><textarea class="in" id="sm_notes" rows="2"></textarea></div>' +
+    '<div class="row"><button class="btn p" id="sm_save" onclick="saveSample(\'' + schoolId + '\')">حفظ</button><button class="btn" onclick="closeModal()">إلغاء</button></div>');
+  var sel = $('#sm_contact'), nw = $('#sm_contact_new');
+  if (!cs.length) sel.value = '__new';
+  sel.addEventListener('change', function () { nw.style.display = sel.value === '__new' ? '' : 'none'; if (sel.value === '__new') nw.focus(); });
+  var bk = $('#sm_book');
+  bk.addEventListener('input', function () { delete bk.dataset.id; });
+  attachPicker('sm_book', bookSource, function () {});
+}
+function saveSample(schoolId) {
+  var b = $('#sm_save'), sel = $('#sm_contact'), bk = $('#sm_book'), err = $('#smerr');
+  var p = { school_id: schoolId, date: val('sm_date'), notes: val('sm_notes') };
+  if (sel.value && sel.value !== '__new') p.contact_id = sel.value; else p.contact = val('sm_contact_new');
+  if (bk.dataset.id) p.book_id = bk.dataset.id; else p.book = bk.value.trim();
+  if (!p.contact_id && !p.contact) { err.innerHTML = '<div class="note bad">اختر المشرف من القايمة أو اكتب اسمه</div>'; return; }
+  if (!p.book_id && !p.book) { err.innerHTML = '<div class="note bad">اختر الكتاب أو اكتب اسمه</div>'; return; }
+  busy(b, true);
+  call('saveSample', p).then(function (r) {
+    S.d.samples.push(r); index(); closeModal();
+    toast(r.needs_confirm ? 'اتسجلت العينة، وهي في قايمة «محتاجة تأكيد»' : 'اتسجلت العينة'); render();
+  }).catch(function (e) { busy(b, false); err.innerHTML = '<div class="note bad">' + h(e.message) + '</div>'; });
 }
 
 /* ================= catalog ================= */

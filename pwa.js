@@ -8,12 +8,13 @@
   'use strict';
   var API = (window.RS_CONFIG || {}).API_URL;
   var R = window.RSync;
-  var NET_ONLY = 'العملية دي محتاجة إنترنت. من غير نت تقدر تسجّل زيارات ومتابعات ومرفقات، وتنهي أو تأجل متابعة.';
+  var NET_ONLY = 'العملية دي محتاجة إنترنت. من غير نت تقدر تسجّل زيارات ومتابعات وعينات ومرفقات، وتنهي أو تأجل متابعة.';
 
   /* ---------- which calls can wait in the outbox ---------- */
   var QUEUE = {
     saveVisit: function (p) { return !p.id; },
     saveFollowup: function (p) { return !p.id; },
+    saveSample: function () { return true; },
     uploadFile: function () { return true; },
     followupAction: function () { return true; }
   };
@@ -76,6 +77,17 @@
       if (!/^\d{4}-\d{2}-\d{2}$/.test(p.due || '')) throw new Error('حدد الموعد');
       return { id: p.client_id, school_id: school.id, school: school.name, contact: p.contact || '', title: String(p.title).trim(), due: p.due, notes: p.notes || '',
         state: 'مفتوحة', created_at: nowStr(), created_by: me.name, pending: 'نعم', label: 'متابعة: ' + String(p.title).trim() + ' – ' + school.name };
+    }
+    if (action === 'saveSample') {
+      if (!school) throw new Error('اختر المدرسة');
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(p.date || '')) throw new Error('حدد تاريخ العينة');
+      var ct = p.contact_id ? findIn(d.contacts, p.contact_id) : null, bk2 = p.book_id ? findIn(d.books, p.book_id) : null, why = [];
+      if (!ct) why.push('المشرف «' + (p.contact || '') + '» مش موجود في جهات الاتصال');
+      if (!bk2) why.push('الكتاب «' + (p.book || '') + '» مش موجود في الكتالوج');
+      return { id: p.client_id, date: p.date, date_note: '', school_id: school.id, school: school.name, contact_id: ct ? ct.id : '', contact: ct ? ct.name : String(p.contact || '').trim(),
+        book_id: bk2 ? bk2.id : '', book: bk2 ? bk2.title : String(p.book || '').trim(), series: bk2 ? bk2.series || '' : '', year: '', notes: p.notes || '',
+        needs_confirm: why.length ? 'نعم' : '', confirm_note: why.join('، '), source: 'تسجيل عينة', created_at: nowStr(), created_by: me.name, pending: 'نعم',
+        label: 'عينة: ' + (bk2 ? bk2.title : p.book) + ' – ' + school.name };
     }
     if (action === 'followupAction') {
       var f = copy(findIn(d.followups, p.id)); if (!f.id) throw new Error('المتابعة غير موجودة');
