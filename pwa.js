@@ -55,6 +55,10 @@
       var s2 = copy(school);
       if (!s2.last_contact || s2.last_contact < v.date) s2.last_contact = v.date;
       if (v.status_after) s2.status = v.status_after;
+      var fl = p.flags || {};
+      if (v.channel === 'زيارة') s2.flag_visited = 'نعم';
+      if (fl.flag_sample) s2.flag_sample = 'نعم';
+      if (fl.flag_offer) s2.flag_offer = 'نعم';
       var fu = v.next_date ? { id: p.followup_client_id, school_id: school.id, school: school.name, contact: v.people, title: (p.followup_title || '').trim() || 'متابعة بعد ' + v.channel + ' ' + v.date,
         due: v.next_date, state: 'مفتوحة', visit_id: v.id, created_at: nowStr(), created_by: me.name, pending: 'نعم' } : null;
       var sb = books.map(function (b) {
