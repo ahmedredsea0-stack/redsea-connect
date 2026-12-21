@@ -544,7 +544,7 @@ function viewSchool() {
     (s.archived ? '<span class="chip st-Lost">مؤرشف</span>' : '') + '<select class="in" style="width:auto;min-height:34px;padding:4px 8px" id="stsel" aria-label="تغيير الحالة" onchange="changeStatus(\'' + s.id + '\',this.value)">' + opts(S.d.statuses.map(function (x) { return [x, x + ' – ' + STATUS_AR[x]]; }).concat([['-', UNCLASSIFIED]]), s.status || '-', 'تغيير الحالة…') + '</select>' +
     '<label class="small row" style="gap:4px"><input type="checkbox" ' + (s.needs_review ? 'checked' : '') + ' onchange="toggleReview(\'' + s.id + '\',this.checked)"> تحتاج مراجعة</label></div>' +
     (s.status && STATUS_AR[s.status] && S.d.statuses.indexOf(s.status) < 0 ? '<div class="xs muted" style="margin-top:4px">الحالة «' + h(s.status) + '» قديمة ومش موجودة في القايمة الجديدة. اختار حالة جديدة لما تحب.</div>' : '') +
-    '<div class="row small" style="gap:12px;margin-top:6px" id="flagBox"><span class="muted xs">العلامات:</span>' + flagList().map(function (f) { return '<label class="row" style="gap:4px"><input type="checkbox" data-flag="' + f[0] + '" ' + (s[f[0]] ? 'checked' : '') + ' onchange="setFlag(\'' + s.id + '\',\'' + f[0] + '\',this)"> ' + f[1] + '</label>'; }).join('') + '</div>';
+    '<div class="row small" style="gap:12px;margin-top:6px" id="flagBox"><span class="muted xs">العلامات:</span>' + flagList().map(function (f) { var auto = f[0] === 'flag_visited'; return '<label class="row" style="gap:4px"' + (auto ? ' title="بتتحسب لوحدها من الزيارات"' : '') + '><input type="checkbox" data-flag="' + f[0] + '" ' + (s[f[0]] ? 'checked' : '') + (auto ? ' disabled' : ' onchange="setFlag(\'' + s.id + '\',\'' + f[0] + '\',this)"') + '> ' + f[1] + (auto ? ' <span class="xs muted">(من الزيارات)</span>' : '') + '</label>'; }).join('') + '</div>';
   var body = '';
   if (tab === 'overview') {
     var info = [['الهاتف', s.phone ? phoneLinks(s.phone) : ''], ['البريد', h(s.email)], ['العنوان', h(s.address)], ['المراحل الفرنسية', h(s.stages)], ['عدد الطلاب', h(s.students)], ['التوريد', s.distributor ? 'عبر ' + h(s.distributor) : 'مباشر'], ['آخر تواصل', s.last_contact ? fd(s.last_contact) + ' (' + rel(s.last_contact) + ')' : 'لا يوجد'], ['ملاحظات', h(s.notes).replace(/\n/g, '<br>')]]
@@ -618,6 +618,7 @@ function archive(table, id, restore) {
   if (!confirm(restore ? 'استرجاع هذا السجل؟' : 'إخفاء (أرشفة) هذا السجل؟ لن يُحذف، ويمكن استرجاعه لاحقًا.')) return;
   call('archive', { table: table, id: id, restore: !!restore }).then(function (r) {
     var key = { Schools: 'schools', Contacts: 'contacts', SchoolBooks: 'schoolBooks', Files: 'files', Visits: 'visits', Followups: 'followups', Books: 'books', Samples: 'samples' }[table];
+    if (r.school_rec) { upsert(S.d.schools, r.school_rec); delete r.school_rec; }
     upsert(S.d[key], r); index(); toast(restore ? 'تم الاسترجاع' : 'تمت الأرشفة'); render();
   }).catch(fail);
 }
