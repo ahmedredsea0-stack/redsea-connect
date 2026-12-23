@@ -239,7 +239,11 @@ function seriesUsed(id) {
   var seen = {}; (X.sbBy[id] || []).forEach(function (r) { if (r.relation === 'مستخدم حاليًا' && r.series) seen[r.series] = 1; });
   return Object.keys(seen);
 }
-function supervisor(id) { return (X.contactsBy[id] || [])[0]; }
+function supervisor(id) {
+  // The main supervisor is only the contact set on the school. The order of contacts means nothing.
+  var s = X.school[id], sid = s && s.supervisor_id;
+  return sid ? (X.contactsBy[id] || []).filter(function (c) { return c.id === sid; })[0] : undefined;
+}
 function openFollowups() { return S.d.followups.filter(function (f) { return !f.archived && f.state === 'مفتوحة'; }); }
 
 /* ================= shell ================= */
@@ -485,7 +489,7 @@ function filteredSchools() {
     if (f.kind && s.kind !== f.kind) return false;
     if (f.series && !(X.series[f.series] || {})[s.id]) return false;
     if (f.dist && (f.dist === 'direct' ? s.distributor_id : s.distributor_id !== f.dist)) return false;
-    if (f.q) { var sup = supervisor(s.id); if (!match(f.q, [s.name, s.code, s.area, s.governorate, s.phone, sup ? sup.name + ' ' + sup.mobile : ''])) return false; }
+    if (f.q) { var cs = (X.contactsBy[s.id] || []).map(function (c) { return c.name + ' ' + c.mobile; }).join(' '); if (!match(f.q, [s.name, s.code, s.area, s.governorate, s.phone, cs])) return false; }
     return true;
   }).sort(function (a, b) { return a.name.localeCompare(b.name, 'ar'); });
 }
@@ -548,11 +552,12 @@ function viewSchool() {
     '<div class="row small" style="gap:12px;margin-top:6px" id="flagBox"><span class="muted xs">العلامات:</span>' + flagList().map(function (f) { var auto = f[0] === 'flag_visited'; return '<label class="row" style="gap:4px"' + (auto ? ' title="بتتحسب لوحدها من الزيارات"' : '') + '><input type="checkbox" data-flag="' + f[0] + '" ' + (s[f[0]] ? 'checked' : '') + (auto ? ' disabled' : ' onchange="setFlag(\'' + s.id + '\',\'' + f[0] + '\',this)"') + '> ' + f[1] + (auto ? ' <span class="xs muted">(من الزيارات)</span>' : '') + '</label>'; }).join('') + '</div>';
   var body = '';
   if (tab === 'overview') {
-    var info = [['الهاتف', s.phone ? phoneLinks(s.phone) : ''], ['البريد', h(s.email)], ['العنوان', h(s.address)], ['المراحل الفرنسية', h(s.stages)], ['عدد الطلاب', h(s.students)], ['التوريد', s.distributor ? 'عبر ' + h(s.distributor) : 'مباشر'], ['آخر تواصل', s.last_contact ? fd(s.last_contact) + ' (' + rel(s.last_contact) + ')' : 'لا يوجد'], ['ملاحظات', h(s.notes).replace(/\n/g, '<br>')]]
+    var sup0 = supervisor(s.id);
+    var info = [['المشرف الأساسي', s.org_type === 'موزع' ? '' : sup0 ? '<span id="mainSup">' + h(sup0.name) + (sup0.mobile ? ' · <span class="ltr">' + h(sup0.mobile) + '</span>' : '') + '</span>' : '<span id="mainSup" class="muted">مفيش مشرف أساسي محدد</span>'], ['الهاتف', s.phone ? phoneLinks(s.phone) : ''], ['البريد', h(s.email)], ['العنوان', h(s.address)], ['المراحل الفرنسية', h(s.stages)], ['عدد الطلاب', h(s.students)], ['التوريد', s.distributor ? 'عبر ' + h(s.distributor) : 'مباشر'], ['آخر تواصل', s.last_contact ? fd(s.last_contact) + ' (' + rel(s.last_contact) + ')' : 'لا يوجد'], ['ملاحظات', h(s.notes).replace(/\n/g, '<br>')]]
       .filter(function (r) { return r[1]; }).map(function (r) { return '<div class="row" style="align-items:flex-start;padding:6px 0;border-bottom:1px solid #f1f4f8"><span class="muted small" style="width:120px;flex-shrink:0">' + r[0] + '</span><span class="small">' + r[1] + '</span></div>'; }).join('');
     var dist = s.org_type === 'موزع' ? S.d.schools.filter(function (x) { return x.distributor_id === s.id && !x.archived; }) : [];
     body = '<div class="grid g2"><div class="card sec"><h2>بيانات المدرسة</h2><div class="pad">' + (info || '<span class="muted">لا توجد بيانات إضافية</span>') + '</div></div>' +
-      '<div class="card sec"><h2>جهات الاتصال<button class="btn g s act" onclick="contactModal(null,\'' + s.id + '\')">+ إضافة</button></h2><div class="list">' + (contacts.map(contactRow).join('') || '<div class="empty">لا توجد جهات اتصال</div>') + '</div></div>' +
+      '<div class="card sec"><h2>جهات الاتصال<button class="btn g s act" onclick="contactModal(null,\'' + s.id + '\')">+ إضافة</button></h2><div class="list">' + (contacts.map(function (c) { return contactRow(c, s, admin); }).join('') || '<div class="empty">لا توجد جهات اتصال</div>') + '</div></div>' +
       '<div class="card sec"><h2>المتابعات المفتوحة</h2><div class="list">' + (openFu.map(fuRow).join('') || '<div class="empty">لا توجد متابعات مفتوحة</div>') + '</div></div>' +
       '<div class="card sec"><h2>آخر تواصل</h2><div class="list">' + (visits.slice(0, 4).map(visitRow).join('') || '<div class="empty">لم تُسجل زيارات</div>') + '</div></div>' +
       (dist.length ? '<div class="card sec"><h2>مدارس يوردها هذا الموزع (' + dist.length + ')</h2><div class="list">' + dist.map(function (x) { return '<div class="click" onclick="go(\'school\',{id:\'' + x.id + '\'})">' + h(x.name) + ' ' + stChip(x.status) + '</div>'; }).join('') + '</div></div>' : '') + '</div>';
@@ -590,8 +595,11 @@ function viewSchool() {
 }
 AFTER.school = function () { if ((S.p.tab || 'overview') === 'books') attachPicker('sbBook', bookSource, function () {}); };
 function fileLink(f) { return '<a class="chip" target="_blank" href="' + h(f.url) + '">📎 ' + h(f.name) + '</a>'; }
-function contactRow(c) {
-  return '<div><div class="row"><span class="b">' + h(c.name) + '</span><span class="xs muted">' + h(c.role) + '</span><button class="btn g s" style="margin-inline-start:auto" onclick="contactModal(\'' + c.id + '\')">تعديل</button></div>' +
+function contactRow(c, s, admin) {
+  var main = s && s.supervisor_id === c.id, canSet = s && admin && !s.archived && s.org_type !== 'موزع';
+  return '<div data-contact="' + c.id + '"><div class="row"><span class="b">' + h(c.name) + '</span>' + (main ? '<span class="chip st-Active" data-main="1">المشرف الأساسي</span>' : '') + '<span class="xs muted">' + h(c.role) + '</span>' +
+    '<span class="row" style="margin-inline-start:auto">' + (canSet ? '<button class="btn g s" data-setsup="' + c.id + '" onclick="setSupervisor(\'' + s.id + '\',\'' + (main ? '' : c.id) + '\')">' + (main ? 'شيله من المشرف الأساسي' : 'اجعله المشرف الأساسي') + '</button>' : '') +
+    '<button class="btn g s" onclick="contactModal(\'' + c.id + '\')">تعديل</button></span></div>' +
     (c.mobile ? '<div class="row">' + phoneLinks(c.mobile) + '</div>' : '') + (c.mobile2 ? '<div class="row">' + phoneLinks(c.mobile2) + '</div>' : '') + (c.email ? '<div class="small ltr">' + h(c.email) + '</div>' : '') + '</div>';
 }
 function changeStatus(id, st) {
@@ -606,6 +614,11 @@ function setFlag(id, key, box) {
   box.disabled = true;
   call('setFlag', { id: id, flag: key, on: box.checked }).then(function (r) { upsert(S.d.schools, r); index(); toast('اتحفظت العلامة'); render(); })
     .catch(function (e) { box.checked = !box.checked; box.disabled = false; fail(e); });
+}
+function setSupervisor(id, cid) {
+  var s = X.school[id], c = cid ? (X.contactsBy[id] || []).filter(function (x) { return x.id === cid; })[0] : null;
+  if (!confirm(c ? 'تحديد «' + c.name + '» كمشرف أساسي على «' + s.name + '»؟' : 'شيل المشرف الأساسي من «' + s.name + '»؟ المدرسة هتفضل من غير مشرف أساسي.')) return;
+  call('setSupervisor', { id: id, contact_id: cid || '' }).then(function (r) { upsert(S.d.schools, r); index(); toast(c ? 'اتحدد المشرف الأساسي' : 'اتشال المشرف الأساسي'); render(); }).catch(fail);
 }
 function toggleReview(id, on) {
   var nm = X.school[id].name;
