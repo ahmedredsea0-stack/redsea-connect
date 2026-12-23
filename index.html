@@ -488,7 +488,8 @@ function filteredSchools() {
     if (f.area && s.area !== f.area) return false;
     if (f.kind && s.kind !== f.kind) return false;
     if (f.series && !(X.series[f.series] || {})[s.id]) return false;
-    if (f.dist && (f.dist === 'direct' ? s.distributor_id : s.distributor_id !== f.dist)) return false;
+    if (f.dist && s.distributor_id !== f.dist) return false;
+    if (f.supply && (f.supply === '-' ? s.supply : s.supply !== f.supply)) return false;
     if (f.q) { var cs = (X.contactsBy[s.id] || []).map(function (c) { return c.name + ' ' + c.mobile; }).join(' '); if (!match(f.q, [s.name, s.code, s.area, s.governorate, s.phone, cs])) return false; }
     return true;
   }).sort(function (a, b) { return a.name.localeCompare(b.name, 'ar'); });
@@ -499,7 +500,7 @@ function viewSchools() {
   var list = filteredSchools(), shown = list.slice(0, S.limit);
   var rows = shown.map(function (s) {
     var sup = supervisor(s.id), ser = seriesUsed(s.id);
-    return '<tr class="click" onclick="go(\'school\',{id:\'' + s.id + '\'})"><td><div class="b">' + h(s.name) + '</div><div class="xs muted">' + h(s.code) + (s.distributor ? ' · عبر ' + h(s.distributor) : '') + '</div></td>' +
+    return '<tr class="click" onclick="go(\'school\',{id:\'' + s.id + '\'})"><td><div class="b">' + h(s.name) + '</div><div class="xs muted">' + h(s.code) + (s.supply ? ' · ' + h(s.supply) : '') + (s.distributor ? ' · الموزع: ' + h(s.distributor) : '') + '</div></td>' +
       '<td class="small">' + h(s.governorate) + (s.area ? '<div class="xs muted">' + h(s.area) + '</div>' : '') + '</td><td>' + (s.org_type === 'موزع' ? '<span class="chip">موزع</span>' : stChip(s.status) + flagChips(s)) + (s.needs_review ? ' <span class="chip flag">مراجعة</span>' : '') + '</td>' +
       '<td class="small">' + (sup ? h(sup.name) + '<div class="xs muted ltr">' + h(sup.mobile) + '</div>' : '<span class="muted">—</span>') + '</td><td class="xs">' + h(ser.slice(0, 3).join('، ')) + (ser.length > 3 ? ' +' + (ser.length - 3) : '') + '</td>' +
       '<td class="xs muted">' + (s.last_contact ? fd(s.last_contact) : '—') + '</td></tr>';
@@ -516,22 +517,23 @@ function viewSchools() {
     '<select class="in" id="fflag" aria-label="العلامة">' + opts(flagList(), f.flag, 'كل العلامات') + '</select>' +
     '<select class="in" id="fkind" aria-label="نوع المدرسة">' + opts(uniq(live.map(function (s) { return s.kind; })), f.kind, 'كل الأنواع') + '</select>' +
     '<select class="in" id="fseries" aria-label="السلسلة المستخدمة">' + opts(Object.keys(X.series).sort(), f.series, 'كل السلاسل المستخدمة') + '</select>' +
-    '<select class="in" id="fdist" aria-label="التوريد">' + opts([['direct', 'توريد مباشر']].concat(dists), f.dist, 'مباشر وعبر موزع') + '</select></div>' +
-    ((f.q || f.gov || f.area || f.status || f.flag || f.kind || f.series || f.dist) ? '<button class="btn g s" style="margin-top:8px" onclick="S.f={tab:S.f.tab};render()">مسح الفلاتر ✕</button>' : '') + '</div>' +
+    '<select class="in" id="fsupply" aria-label="التوريد">' + opts([['مباشر', 'توريد مباشر'], ['عبر موزع', 'توريد عبر موزع'], ['-', 'التوريد غير محدد']], f.supply, 'مباشر وعبر موزع') + '</select>' +
+    '<select class="in" id="fdist" aria-label="الموزع">' + opts(dists, f.dist, 'كل الموزعين') + '</select></div>' +
+    ((f.q || f.gov || f.area || f.status || f.flag || f.kind || f.series || f.dist || f.supply) ? '<button class="btn g s" style="margin-top:8px" onclick="S.f={tab:S.f.tab};render()">مسح الفلاتر ✕</button>' : '') + '</div>' +
     '<div class="card scroll">' + (rows ? '<table class="t cards"><thead><tr><th>المدرسة</th><th>المحافظة / المنطقة</th><th>الحالة</th><th>المشرف</th><th>السلاسل المستخدمة</th><th>آخر تواصل</th></tr></thead><tbody>' + rows + '</tbody></table>' : '<div class="empty">لا توجد نتائج</div>') + '</div>' +
     (list.length > shown.length ? '<p style="text-align:center"><button class="btn" onclick="S.limit+=200;render()">عرض المزيد (' + (list.length - shown.length) + ')</button></p>' : '');
 }
 AFTER.schools = function () {
   var q = $('#fq'), timer;
   q.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(function () { S.f.q = q.value; var pos = q.selectionStart; render(); var n = $('#fq'); n.focus(); n.setSelectionRange(pos, pos); }, 250); });
-  [['fgov', 'gov'], ['farea', 'area'], ['fstatus', 'status'], ['fflag', 'flag'], ['fkind', 'kind'], ['fseries', 'series'], ['fdist', 'dist']].forEach(function (p) {
+  [['fgov', 'gov'], ['farea', 'area'], ['fstatus', 'status'], ['fflag', 'flag'], ['fkind', 'kind'], ['fseries', 'series'], ['fdist', 'dist'], ['fsupply', 'supply']].forEach(function (p) {
     $('#' + p[0]).addEventListener('change', function (e) { S.f[p[1]] = e.target.value; if (p[1] === 'gov') S.f.area = ''; render(); });
   });
 };
 function exportSchools() {
   var list = filteredSchools();
-  exportXlsx('المدارس', ['الكود', 'المدرسة', 'النوع', 'المحافظة', 'المنطقة', 'الحالة', 'العلامات', 'تحتاج مراجعة', 'المشرف', 'موبايل المشرف', 'السلاسل المستخدمة', 'التوريد', 'هاتف المدرسة', 'آخر تواصل', 'ملاحظات'],
-    list.map(function (s) { var sup = supervisor(s.id); return [s.code, s.name, s.kind, s.governorate, s.area, s.status ? s.status + ' – ' + (STATUS_AR[s.status] || '') : UNCLASSIFIED, flagList().filter(function (x) { return s[x[0]]; }).map(function (x) { return x[1]; }).join('، '), s.needs_review, sup ? sup.name : '', sup ? sup.mobile : '', seriesUsed(s.id).join('، '), s.distributor || 'مباشر', s.phone, s.last_contact, s.notes]; }));
+  exportXlsx('المدارس', ['الكود', 'المدرسة', 'النوع', 'المحافظة', 'المنطقة', 'الحالة', 'العلامات', 'تحتاج مراجعة', 'المشرف', 'موبايل المشرف', 'السلاسل المستخدمة', 'التوريد', 'الموزع', 'هاتف المدرسة', 'آخر تواصل', 'ملاحظات'],
+    list.map(function (s) { var sup = supervisor(s.id); return [s.code, s.name, s.kind, s.governorate, s.area, s.status ? s.status + ' – ' + (STATUS_AR[s.status] || '') : UNCLASSIFIED, flagList().filter(function (x) { return s[x[0]]; }).map(function (x) { return x[1]; }).join('، '), s.needs_review, sup ? sup.name : '', sup ? sup.mobile : '', seriesUsed(s.id).join('، '), s.supply || '', s.distributor || '', s.phone, s.last_contact, s.notes]; }));
 }
 
 function viewSchool() {
@@ -542,7 +544,7 @@ function viewSchool() {
   var openFu = fus.filter(function (f) { return f.state === 'مفتوحة'; }), visits = (X.visitsBy[s.id] || []).slice().sort(function (a, b) { return (b.date + b.created_at).localeCompare(a.date + a.created_at); });
   var sb = X.sbBy[s.id] || [], files = X.filesBy[s.id] || [];
   var tabs = [['overview', 'نظرة عامة'], ['books', 'الكتب (' + sb.length + ')'], ['visits', 'الزيارات والتقارير (' + visits.length + ')'], ['followups', 'المتابعات (' + openFu.length + ')'], ['files', 'الملفات (' + files.length + ')']];
-  var head = pageTop(h(s.name), (s.code ? h(s.code) + ' · ' : '') + h([s.kind, s.governorate, s.area].filter(Boolean).join(' · ')) + (s.distributor ? ' · عبر ' + h(s.distributor) : ''),
+  var head = pageTop(h(s.name), (s.code ? h(s.code) + ' · ' : '') + h([s.kind, s.governorate, s.area].filter(Boolean).join(' · ')) + (s.supply ? ' · ' + h(s.supply) : '') + (s.distributor ? ' · الموزع: ' + h(s.distributor) : ''),
     (s.org_type === 'موزع' ? '' : '<button class="btn p" onclick="go(\'visitNew\',{school:\'' + s.id + '\'})">+ تسجيل زيارة / تواصل</button><button class="btn" onclick="fuModal(\'' + s.id + '\')">+ متابعة</button>') +
     '<button class="btn" onclick="go(\'schoolForm\',{id:\'' + s.id + '\'})">تعديل</button>' + (admin ? '<button class="btn d" onclick="archive(\'Schools\',\'' + s.id + '\',' + (s.archived ? 'true' : 'false') + ')">' + (s.archived ? 'استرجاع' : 'أرشفة') + '</button>' : ''));
   var statusBox = s.org_type === 'موزع' ? '<span class="chip">موزع</span>' : '<div class="row">' + stChip(s.status) + (s.needs_review ? '<span class="chip flag">تحتاج مراجعة' + (s.review_note ? ': ' + h(s.review_note) : '') + '</span>' : '') +
@@ -553,7 +555,7 @@ function viewSchool() {
   var body = '';
   if (tab === 'overview') {
     var sup0 = supervisor(s.id);
-    var info = [['المشرف الأساسي', s.org_type === 'موزع' ? '' : sup0 ? '<span id="mainSup">' + h(sup0.name) + (sup0.mobile ? ' · <span class="ltr">' + h(sup0.mobile) + '</span>' : '') + '</span>' : '<span id="mainSup" class="muted">مفيش مشرف أساسي محدد</span>'], ['الهاتف', s.phone ? phoneLinks(s.phone) : ''], ['البريد', h(s.email)], ['العنوان', h(s.address)], ['المراحل الفرنسية', h(s.stages)], ['عدد الطلاب', h(s.students)], ['التوريد', s.distributor ? 'عبر ' + h(s.distributor) : 'مباشر'], ['آخر تواصل', s.last_contact ? fd(s.last_contact) + ' (' + rel(s.last_contact) + ')' : 'لا يوجد'], ['ملاحظات', h(s.notes).replace(/\n/g, '<br>')]]
+    var info = [['المشرف الأساسي', s.org_type === 'موزع' ? '' : sup0 ? '<span id="mainSup">' + h(sup0.name) + (sup0.mobile ? ' · <span class="ltr">' + h(sup0.mobile) + '</span>' : '') + '</span>' : '<span id="mainSup" class="muted">مفيش مشرف أساسي محدد</span>'], ['الهاتف', s.phone ? phoneLinks(s.phone) : ''], ['البريد', h(s.email)], ['العنوان', h(s.address)], ['المراحل الفرنسية', h(s.stages)], ['عدد الطلاب', h(s.students)], ['التوريد', s.org_type === 'موزع' ? '' : s.supply ? h(s.supply) : '<span class="muted">غير محدد</span>'], ['الموزع', h(s.distributor)], ['آخر تواصل', s.last_contact ? fd(s.last_contact) + ' (' + rel(s.last_contact) + ')' : 'لا يوجد'], ['ملاحظات', h(s.notes).replace(/\n/g, '<br>')]]
       .filter(function (r) { return r[1]; }).map(function (r) { return '<div class="row" style="align-items:flex-start;padding:6px 0;border-bottom:1px solid #f1f4f8"><span class="muted small" style="width:120px;flex-shrink:0">' + r[0] + '</span><span class="small">' + r[1] + '</span></div>'; }).join('');
     var dist = s.org_type === 'موزع' ? S.d.schools.filter(function (x) { return x.distributor_id === s.id && !x.archived; }) : [];
     body = '<div class="grid g2"><div class="card sec"><h2>بيانات المدرسة</h2><div class="pad">' + (info || '<span class="muted">لا توجد بيانات إضافية</span>') + '</div></div>' +
@@ -663,7 +665,8 @@ function viewSchoolForm() {
     fld('s_address', 'العنوان', inp('s_address', s.address)) + fld('s_phone', 'هاتف المدرسة', inp('s_phone', s.phone, 'dir="ltr" inputmode="tel"'), 'موبايل 01xxxxxxxxx أو أرضي بالكود 02xxxxxxxx') +
     fld('s_email', 'البريد', inp('s_email', s.email, 'dir="ltr" type="email"')) +
     fld('s_status', 'الحالة', '<select class="in" id="s_status">' + opts(S.d.statuses.map(function (x) { return [x, x + ' – ' + STATUS_AR[x]]; }), s.status, UNCLASSIFIED) + '</select>') +
-    fld('s_dist', 'التوريد', '<select class="in" id="s_dist">' + opts(live.filter(function (x) { return x.org_type === 'موزع'; }).map(function (x) { return [x.id, 'عبر ' + x.name]; }), s.distributor_id, 'مباشر') + '</select>') +
+    fld('s_supply', 'التوريد', '<select class="in" id="s_supply">' + opts([['مباشر', 'مباشر'], ['عبر موزع', 'عبر موزع']], s.supply, 'غير محدد') + '</select>') +
+    fld('s_dist', 'الموزع', '<select class="in" id="s_dist">' + opts(live.filter(function (x) { return x.org_type === 'موزع'; }).map(function (x) { return [x.id, x.name]; }), s.distributor_id, 'بدون موزع') + '</select>') +
     fld('s_stages', 'المراحل الفرنسية', inp('s_stages', s.stages, 'placeholder="مثال: KG، ابتدائي، إعدادي"')) + fld('s_students', 'عدد الطلاب (تقريبي)', inp('s_students', s.students, 'inputmode="numeric"')) + '</div>' +
     fld('s_notes', 'ملاحظات', '<textarea class="in" id="s_notes">' + h(s.notes) + '</textarea>') +
     '<div class="f row"><label class="row small"><input type="checkbox" id="s_review" ' + (s.needs_review ? 'checked' : '') + '> تحتاج مراجعة</label>' + inp('s_rnote', s.review_note, 'placeholder="سبب المراجعة" style="flex:1"') + '</div>' +
@@ -672,7 +675,7 @@ function viewSchoolForm() {
 function saveSchool(confirmDup) {
   var b = $('#s_save'); busy(b, true);
   var p = { id: S.p.id || '', name: val('s_name'), code: val('s_code'), org_type: val('s_org'), kind: val('s_kind'), governorate: val('s_gov'), area: val('s_area'), address: val('s_address'),
-    phone: val('s_phone'), email: val('s_email'), status: val('s_status'), distributor_id: val('s_dist'), stages: val('s_stages'), students: val('s_students'), notes: val('s_notes'),
+    phone: val('s_phone'), email: val('s_email'), status: val('s_status'), distributor_id: val('s_dist'), supply: val('s_supply'), stages: val('s_stages'), students: val('s_students'), notes: val('s_notes'),
     needs_review: val('s_review') ? 'نعم' : '', review_note: val('s_rnote'), confirm_duplicate: !!confirmDup };
   call('saveSchool', p).then(function (r) {
     busy(b, false);
@@ -1198,7 +1201,7 @@ AFTER.users = function () {
 };
 var FIELD_AR = { status: 'الحالة', needs_review: 'تحتاج مراجعة', review_note: 'سبب المراجعة', archived: 'مؤرشف', name: 'الاسم', code: 'الكود', org_type: 'النوع',
   kind: 'نوع المدرسة', governorate: 'المحافظة', area: 'المنطقة', address: 'العنوان', phone: 'الهاتف', email: 'البريد', stages: 'المراحل', students: 'عدد الطلاب',
-  distributor_id: 'الموزع', distributor: 'الموزع', notes: 'ملاحظات', school: 'المدرسة', school_id: 'المدرسة', role: 'الوظيفة / الدور', mobile: 'الموبايل', mobile2: 'موبايل آخر',
+  distributor_id: 'الموزع', distributor: 'الموزع', supply: 'التوريد', notes: 'ملاحظات', school: 'المدرسة', school_id: 'المدرسة', role: 'الوظيفة / الدور', mobile: 'الموبايل', mobile2: 'موبايل آخر',
   whatsapp: 'واتساب', relation: 'العلاقة بالكتاب', year: 'العام الدراسي', stage: 'المرحلة', outcome: 'النتيجة', state: 'الحالة', due: 'الموعد', title: 'العنوان / المطلوب',
   contact: 'الشخص', decision: 'القرار', active: 'نشط', must_change: 'كلمة مرور مؤقتة', followup: 'متابعة', series: 'السلسلة', publisher: 'الناشر', isbn: 'ISBN', level: 'المستوى' };
 /** «سجل التعديلات»: shows {field, from, to} changes as «الحالة: من … إلى …». */
