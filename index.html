@@ -60,6 +60,14 @@ button,input,select,textarea{font:inherit;color:inherit}
 .in,select.in,textarea.in{width:100%;border:1px solid #cfd8e3;border-radius:8px;padding:8px 10px;background:#fff;min-height:40px}
 textarea.in{min-height:90px;resize:vertical}
 .in:focus{outline:2px solid var(--b1);border-color:var(--b5)}
+/* v2.1 date fields: the browser's own text (often month/day/year) is hidden; day/month/year is drawn on top, the Arabic date under it */
+.dwrap{position:relative;display:inline-block;vertical-align:middle}
+.dwrap.blk{display:block}
+.dwrap input[type=date]{color:transparent;-webkit-text-fill-color:transparent}
+.dwrap input[type=date]::-webkit-datetime-edit{opacity:0}
+.dwrap .dshow{position:absolute;top:0;bottom:0;right:0;display:flex;align-items:center;padding:0 40px 0 11px;pointer-events:none;direction:ltr;color:#1f2937;white-space:nowrap}
+.dwrap .dshow.ph{color:#98a2b3}
+.dlong{margin-top:4px;min-height:1em}
 label.l{display:block;font-size:13px;font-weight:600;margin:0 0 4px;color:#243447}
 .f{margin-bottom:12px}.hint{font-size:12px;color:var(--mut)}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -192,6 +200,30 @@ function fail(e, btn) { busy(btn, false); toast(e.message || String(e), true); }
 function today() { return S.d ? S.d.today : new Date().toISOString().slice(0, 10); }
 function addDays(iso, n) { var d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); }
 function daysBetween(a, b) { return Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 86400000); }
+// v2.1: every <input type="date"> shows day/month/year whatever the phone's language, plus the date in Arabic words under it. Display only: the value stays yyyy-mm-dd.
+var AR_DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+var AR_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+function arDigits(s) { return String(s).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.charAt(+d); }); }
+function longDate(iso) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso || '')) return '';
+  var p = iso.split('-').map(Number), d = new Date(Date.UTC(p[0], p[1] - 1, p[2]));
+  return AR_DAYS[d.getUTCDay()] + ' ' + arDigits(p[2]) + ' ' + AR_MONTHS[p[1] - 1] + ' ' + arDigits(p[0]);
+}
+function decorateDate(el) {
+  if (el._dd || !el.parentNode) return; el._dd = 1;
+  var inField = !!(el.closest && el.closest('.f'));
+  var w = document.createElement('span'); w.className = 'dwrap' + (inField ? ' blk' : '');
+  var show = document.createElement('span'); show.className = 'dshow'; show.setAttribute('aria-hidden', 'true');
+  el.parentNode.insertBefore(w, el); w.appendChild(el); w.appendChild(show);
+  var hint = null;
+  if (inField) { hint = document.createElement('div'); hint.className = 'dlong xs muted'; hint.id = (el.id || 'd') + '_long'; w.parentNode.insertBefore(hint, w.nextSibling); }
+  var desc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+  function sync() { var v = desc.get.call(el); show.textContent = v ? fd(v) : 'يوم/شهر/سنة'; show.className = 'dshow' + (v ? '' : ' ph'); if (hint) hint.textContent = longDate(v); }
+  Object.defineProperty(el, 'value', { configurable: true, get: function () { return desc.get.call(el); }, set: function (x) { desc.set.call(el, x); sync(); } });
+  el.addEventListener('input', sync); el.addEventListener('change', sync); sync();
+}
+function decorateDates() { var l = document.querySelectorAll('input[type=date]'); for (var i = 0; i < l.length; i++) decorateDate(l[i]); }
+if (window.MutationObserver) new MutationObserver(decorateDates).observe(document.documentElement, { childList: true, subtree: true });
 function fd(iso) { if (!iso) return '—'; var p = String(iso).slice(0, 10).split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : iso; }
 function rel(iso) {
   if (!iso) return 'لا يوجد';
