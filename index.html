@@ -61,13 +61,15 @@ button,input,select,textarea{font:inherit;color:inherit}
 textarea.in{min-height:90px;resize:vertical}
 .in:focus{outline:2px solid var(--b1);border-color:var(--b5)}
 /* v2.1 date fields: the browser's own text (often month/day/year) is hidden; day/month/year is drawn on top, the Arabic date under it */
-.dwrap{position:relative;display:inline-block;vertical-align:middle}
+.dwrap{display:inline-flex;flex-direction:column;vertical-align:top}
 .dwrap.blk{display:block}
+.dbox{position:relative;display:block}
 .dwrap input[type=date]{color:transparent;-webkit-text-fill-color:transparent}
 .dwrap input[type=date]::-webkit-datetime-edit{opacity:0}
 .dwrap .dshow{position:absolute;top:0;bottom:0;right:0;display:flex;align-items:center;padding:0 40px 0 11px;pointer-events:none;direction:ltr;color:#1f2937;white-space:nowrap}
 .dwrap .dshow.ph{color:#98a2b3}
-.dlong{margin-top:4px;min-height:1em}
+.dlong{display:block;margin-top:4px;min-height:1em}
+.dwrap:not(.blk) .dlong:empty{display:none}
 label.l{display:block;font-size:13px;font-weight:600;margin:0 0 4px;color:#243447}
 .f{margin-bottom:12px}.hint{font-size:12px;color:var(--mut)}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -213,12 +215,14 @@ function decorateDate(el) {
   if (el._dd || !el.parentNode) return; el._dd = 1;
   var inField = !!(el.closest && el.closest('.f'));
   var w = document.createElement('span'); w.className = 'dwrap' + (inField ? ' blk' : '');
+  var box = document.createElement('span'); box.className = 'dbox';
   var show = document.createElement('span'); show.className = 'dshow'; show.setAttribute('aria-hidden', 'true');
-  el.parentNode.insertBefore(w, el); w.appendChild(el); w.appendChild(show);
-  var hint = null;
-  if (inField) { hint = document.createElement('div'); hint.className = 'dlong xs muted'; hint.id = (el.id || 'd') + '_long'; w.parentNode.insertBefore(hint, w.nextSibling); }
+  el.parentNode.insertBefore(w, el); w.appendChild(box); box.appendChild(el); box.appendChild(show);
+  // the Arabic date goes under EVERY date field (fields in a row get it under the field, inside the same box)
+  var hint = document.createElement('span'); hint.className = 'dlong xs muted'; hint.id = (el.id || 'd') + '_long';
+  if (inField) w.parentNode.insertBefore(hint, w.nextSibling); else w.appendChild(hint);
   var desc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
-  function sync() { var v = desc.get.call(el); show.textContent = v ? fd(v) : 'يوم/شهر/سنة'; show.className = 'dshow' + (v ? '' : ' ph'); if (hint) hint.textContent = longDate(v); }
+  function sync() { var v = desc.get.call(el); show.textContent = v ? fd(v) : 'يوم/شهر/سنة'; show.className = 'dshow' + (v ? '' : ' ph'); hint.textContent = longDate(v); }
   Object.defineProperty(el, 'value', { configurable: true, get: function () { return desc.get.call(el); }, set: function (x) { desc.set.call(el, x); sync(); } });
   el.addEventListener('input', sync); el.addEventListener('change', sync); sync();
 }

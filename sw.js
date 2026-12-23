@@ -1,6 +1,6 @@
 /* Redsea Connect – service worker: keeps the app working without internet and sends the outbox in the background where the browser allows it. */
 importScripts('config.js', 'sync.js');
-var VERSION = '09e8b54cae8d';
+var VERSION = 'c6ec46fbc54f';
 var SHELL = 'rs-shell-' + VERSION, RUNTIME = 'rs-runtime';
 var FILES = ["./", "index.html", "config.js", "sync.js", "pwa.js", "manifest.webmanifest", "vendor/xlsx.full.min.js", "icons/apple-touch-icon.png", "icons/favicon-32.png", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-192.png", "icons/maskable-512.png"];
 
