@@ -275,6 +275,16 @@ function holidayGate(box, sid, dates, again) {
   box.scrollIntoView({ block: 'center' });
   return false;
 }
+/* v2.3.1: the same warning shows right under a date field as soon as the date is set (before any save). */
+function holLive(id, sid, label) {
+  var inp = $('#' + id); if (!inp) return;
+  var f = inp.closest('.f') || inp.parentNode, w = $('#' + id + '_hw');
+  if (!w) { w = document.createElement('div'); w.id = id + '_hw'; f.appendChild(w); }
+  var hits = sid && X.school[sid] ? holidayHits(sid, [[label, inp.value]]) : [];
+  w.innerHTML = hits.length ? '<div class="note warn small" role="alert" style="margin-top:6px"><b>تنبيه أجازة: المدرسة ' + h(X.school[sid].kind) + ' وغالبًا في أجازة.</b><div>' + hits[0] + '</div><div class="xs muted">تقدر تكمل عادي، وعند الحفظ هيطلب منك تأكيد.</div></div>' : '';
+}
+function visitHolLive() { var sid = ($('#v_school') || {}).dataset; sid = sid && sid.id; holLive('v_date', sid, 'تاريخ ال' + (val('v_channel') || 'زيارة')); holLive('v_next', sid, 'موعد التواصل القادم'); }
+function fuHolLive() { var si = $('#fu_school'); holLive('fu_due', si && si.dataset.id, 'موعد المتابعة'); }
 function seasonOf(iso) {
   var m = +String(iso).slice(5, 7);
   return settingsOf('موسم').filter(function (x) { var a = +x.from, b = +x.to; return a && b && (a <= b ? m >= a && m <= b : m >= a || m <= b); })[0] || null;
@@ -914,18 +924,19 @@ function viewVisitForm() {
     '<div class="f"><label class="l" for="v_notes">التقرير / الملاحظات</label><textarea class="in" id="v_notes" rows="5" placeholder="تفاصيل الزيارة، المنافسين، احتياجات المدرسة…"></textarea></div>' +
     '<div class="f"><label class="l" for="v_files">مرفقات (تقرير PDF أو Word أو صور)</label><input class="in" id="v_files" type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,image/*"><div class="hint">الصور بتتصغر تلقائيًا قبل الرفع. الحد الأقصى 5 ميجابايت للملف.</div></div>' +
     '<div class="grid g3" style="gap:8px"><div class="f"><label class="l" for="v_status">حالة المدرسة بعد التواصل</label><select class="in" id="v_status">' + opts(S.d.statuses.map(function (x) { return [x, stAr(x)]; }), '', 'بدون تغيير' + (s && s.status ? ' (' + stAr(s.status) + ')' : '')) + '</select></div>' +
-    '<div class="f"><label class="l" for="v_next">موعد التواصل القادم</label><input class="in" type="date" id="v_next" min="' + today() + '"><div class="row xs" style="margin-top:4px">' + [3, 7, 14, 30].map(function (n) { return '<button type="button" class="btn s" onclick="$(\'#v_next\').value=addDays(today(),' + n + ');$(\'#v_next\').dataset.touched=1">بعد ' + n + ' يوم</button>'; }).join('') + '</div></div>' +
+    '<div class="f"><label class="l" for="v_next">موعد التواصل القادم</label><input class="in" type="date" id="v_next" min="' + today() + '"><div class="row xs" style="margin-top:4px">' + [3, 7, 14, 30].map(function (n) { return '<button type="button" class="btn s" onclick="$(\'#v_next\').value=addDays(today(),' + n + ');$(\'#v_next\').dataset.touched=1;visitHolLive()">بعد ' + n + ' يوم</button>'; }).join('') + '</div></div>' +
     '<div class="f"><label class="l" for="v_fu">المطلوب في المتابعة</label><input class="in" id="v_fu" placeholder="مثال: الاتصال بعد إرسال العينة"></div></div>' +
     '<div class="row small" style="gap:14px;margin-bottom:10px"><span class="muted xs">علامات على المدرسة (مش بتغيّر الحالة):</span><label class="row" style="gap:4px"><input type="checkbox" id="v_fsample"> سبنا عينة</label><label class="row" style="gap:4px"><input type="checkbox" id="v_foffer"> اتقدم لها عرض</label><span class="xs muted">«اتزارت» بتتحط لوحدها مع أي زيارة.</span></div>' +
     '<div id="v_hol" data-hol></div><div class="row"><button class="btn p" id="v_save" onclick="saveVisit()">حفظ</button><button class="btn" onclick="goBack()">إلغاء</button><span id="v_prog" class="small muted"></span></div></div>';
 }
 AFTER.visitNew = function () {
-  attachPicker('v_school', schoolSource, function (it) { visitPeople(it.id); prefillVisitBooks(it.id); $('#v_kind').innerHTML = kindNoteHtml(it.id); });
+  attachPicker('v_school', schoolSource, function (it) { visitPeople(it.id); prefillVisitBooks(it.id); $('#v_kind').innerHTML = kindNoteHtml(it.id); visitHolLive(); });
   addVisitBook();
   var sid = S.p.school; if (sid && X.school[sid]) { var i = $('#v_school'); i.value = X.school[sid].name; i.dataset.id = sid; visitPeople(sid); prefillVisitBooks(sid); $('#v_kind').innerHTML = kindNoteHtml(sid); }
   var nx = $('#v_next'), fu = $('#v_fu'), mark = function () { this.dataset.touched = 1; };
   nx.addEventListener('input', mark); nx.addEventListener('change', mark); fu.addEventListener('input', mark);
   $('#v_date').addEventListener('change', suggestNextDate);
+  ['v_date', 'v_next', 'v_channel'].forEach(function (id) { $('#' + id).addEventListener('input', visitHolLive); $('#' + id).addEventListener('change', visitHolLive); });
   ['v_outcome', 'v_status', 'v_channel', 'v_fsample', 'v_foffer'].forEach(function (id) { $('#' + id).addEventListener('input', suggestFollowupTitle); $('#' + id).addEventListener('change', suggestFollowupTitle); });
   $('#v_books').addEventListener('change', suggestFollowupTitle);
   $('#v_books').addEventListener('click', function () { setTimeout(suggestFollowupTitle, 0); });
@@ -936,7 +947,7 @@ AFTER.visitNew = function () {
 function suggestNextDate() {
   var nx = $('#v_next'), d = val('v_date');
   if (nx && !nx.dataset.touched && d) { var n = addDays(d, 7); nx.value = n < today() ? today() : n; }
-  suggestFollowupTitle();
+  suggestFollowupTitle(); visitHolLive();
 }
 function suggestFollowupTitle() {
   var fu = $('#v_fu'); if (!fu || fu.dataset.touched) return;
@@ -1108,13 +1119,14 @@ function fuModal(schoolId) {
   var s = schoolId ? X.school[schoolId] : null;
   modal('<h3>متابعة جديدة</h3><div id="fuerr"></div><div class="f pick"><label class="l" for="fu_school">المدرسة *</label>' + pickerInput('fu_school', 'ابحث باسم المدرسة') + '<div id="fu_kind"></div></div>' +
     '<div class="f"><label class="l" for="fu_title">المطلوب *</label><input class="in" id="fu_title" placeholder="مثال: الاتصال بالمشرفة لتأكيد موعد العرض"></div>' +
-    '<div class="f"><label class="l" for="fu_due">الموعد *</label><input class="in" type="date" id="fu_due" value="' + addDays(today(), 3) + '"><div class="row xs" style="margin-top:4px">' + [0, 1, 3, 7, 14].map(function (n) { return '<button class="btn s" type="button" onclick="$(\'#fu_due\').value=addDays(today(),' + n + ')">' + (n === 0 ? 'اليوم' : n === 1 ? 'غدًا' : 'بعد ' + n + ' يوم') + '</button>'; }).join('') + '</div></div>' +
+    '<div class="f"><label class="l" for="fu_due">الموعد *</label><input class="in" type="date" id="fu_due" value="' + addDays(today(), 3) + '"><div class="row xs" style="margin-top:4px">' + [0, 1, 3, 7, 14].map(function (n) { return '<button class="btn s" type="button" onclick="$(\'#fu_due\').value=addDays(today(),' + n + ');fuHolLive()">' + (n === 0 ? 'اليوم' : n === 1 ? 'غدًا' : 'بعد ' + n + ' يوم') + '</button>'; }).join('') + '</div></div>' +
     '<div class="f"><label class="l" for="fu_contact">الشخص (اختياري)</label><input class="in" id="fu_contact" list="dl_fuc"><datalist id="dl_fuc"></datalist></div>' +
     '<div class="f"><label class="l" for="fu_notes">ملاحظات</label><textarea class="in" id="fu_notes" rows="2"></textarea></div>' +
     '<div id="fu_hol" data-hol></div><div class="row"><button class="btn p" id="fu_save" onclick="saveFollowup()">حفظ</button><button class="btn" onclick="closeModal()">إلغاء</button></div>');
   var fill = function (sid) { $('#dl_fuc').innerHTML = (X.contactsBy[sid] || []).map(function (c) { return '<option value="' + h(c.name) + '">'; }).join(''); };
-  attachPicker('fu_school', schoolSource, function (it) { fill(it.id); $('#fu_kind').innerHTML = kindNoteHtml(it.id); });
-  if (s) { var i = $('#fu_school'); i.value = s.name; i.dataset.id = s.id; fill(s.id); $('#fu_kind').innerHTML = kindNoteHtml(s.id); $('#fu_title').focus(); }
+  attachPicker('fu_school', schoolSource, function (it) { fill(it.id); $('#fu_kind').innerHTML = kindNoteHtml(it.id); fuHolLive(); });
+  $('#fu_due').addEventListener('input', fuHolLive); $('#fu_due').addEventListener('change', fuHolLive);
+  if (s) { var i = $('#fu_school'); i.value = s.name; i.dataset.id = s.id; fill(s.id); $('#fu_kind').innerHTML = kindNoteHtml(s.id); fuHolLive(); $('#fu_title').focus(); }
 }
 function saveFollowup() {
   var b = $('#fu_save'), si = $('#fu_school');
