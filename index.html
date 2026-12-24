@@ -69,6 +69,7 @@ textarea.in{min-height:90px;resize:vertical}
 .dwrap .dshow{position:absolute;top:0;bottom:0;right:0;display:flex;align-items:center;padding:0 40px 0 11px;pointer-events:none;direction:ltr;color:#1f2937;white-space:nowrap}
 .dwrap .dshow.ph{color:#98a2b3}
 .dlong{display:block;margin-top:4px;min-height:1em}
+#s_dup.flash .note{outline:3px solid #f59e0b}
 .dwrap:not(.blk) .dlong:empty{display:none}
 label.l{display:block;font-size:13px;font-weight:600;margin:0 0 4px;color:#243447}
 .f{margin-bottom:12px}.hint{font-size:12px;color:var(--mut)}
@@ -244,6 +245,7 @@ function dueChip(iso) {
 /* An empty status means «not classified yet» (غير مصنّف): it is kept empty in the sheet and shown as the fifth status. */
 var UNCLASSIFIED = 'غير مصنّف';
 /* Statuses are stored in English in the sheet and shown in Arabic (مستهدف، عميل حالي، مرفوض، متوقف، غير مصنّف). */
+function stAr(s) { return s ? (STATUS_AR[s] || s) : UNCLASSIFIED; } // v2.2: status shown in Arabic everywhere; the stored value stays English
 function stChip(s) { return s ? '<span class="chip st-' + s.split(' ')[0] + '" title="' + h(s) + '">' + h(STATUS_AR[s] || s) + '</span>' : '<span class="chip st-None">' + UNCLASSIFIED + '</span>'; }
 function phoneLinks(p) {
   if (!p) return '';
@@ -462,7 +464,7 @@ function viewHome() {
   var shownSt = d.statuses.concat(Object.keys(by).filter(function (k) { return k && d.statuses.indexOf(k) < 0; })).concat(by[''] ? [''] : []);
   var max = Math.max.apply(null, shownSt.map(function (s) { return by[s] || 0; }).concat([1]));
   var flagBars = flagList().map(function (f) { var n = schools.filter(function (s) { return s[f[0]]; }).length; return '<div class="row small click" style="padding:4px 0" onclick="S.f={tab:\'all\',flag:\'' + f[0] + '\'};go(\'schools\')"><span class="chip fl">' + f[1] + '</span><b style="margin-inline-start:auto">' + n + '</b></div>'; }).join('');
-  var bars = shownSt.map(function (s) { return '<div style="margin-bottom:8px;cursor:pointer" onclick="S.f={tab:\'all\',status:\'' + (s || '-') + '\'};go(\'schools\')"><div class="row small"><span>' + (s ? h(s) + ' <span class="muted xs">' + STATUS_AR[s] + '</span>' : UNCLASSIFIED + ' <span class="muted xs">لسه ما اتصنفتش</span>') + '</span><b style="margin-inline-start:auto">' + (by[s] || 0) + '</b></div><div class="bar"><i style="width:' + Math.round((by[s] || 0) / max * 100) + '%"></i></div></div>'; }).join('');
+  var bars = shownSt.map(function (s) { return '<div style="margin-bottom:8px;cursor:pointer" onclick="S.f={tab:\'all\',status:\'' + (s || '-') + '\'};go(\'schools\')"><div class="row small"><span>' + (s ? h(stAr(s)) : UNCLASSIFIED + ' <span class="muted xs">لسه ما اتصنفتش</span>') + '</span><b style="margin-inline-start:auto">' + (by[s] || 0) + '</b></div><div class="bar"><i style="width:' + Math.round((by[s] || 0) / max * 100) + '%"></i></div></div>'; }).join('');
   var fuRows = overdue.concat(dueToday).concat(week).sort(function (a, b) { return a.due.localeCompare(b.due); }).slice(0, 10).map(fuRow).join('');
   var recent = d.visits.filter(function (v) { return !v.archived; }).sort(function (a, b) { return (b.date + b.created_at).localeCompare(a.date + a.created_at); }).slice(0, 8);
   var openReview = S.me.role === 'admin' ? d.review.filter(function (r) { return r.state === 'مفتوح'; }).length : 0;
@@ -584,9 +586,9 @@ function viewSchool() {
     (s.org_type === 'موزع' ? '' : '<button class="btn p" onclick="go(\'visitNew\',{school:\'' + s.id + '\'})">+ تسجيل زيارة / تواصل</button><button class="btn" onclick="fuModal(\'' + s.id + '\')">+ متابعة</button>') +
     '<button class="btn" onclick="go(\'schoolForm\',{id:\'' + s.id + '\'})">تعديل</button>' + (admin ? '<button class="btn d" onclick="archive(\'Schools\',\'' + s.id + '\',' + (s.archived ? 'true' : 'false') + ')">' + (s.archived ? 'استرجاع' : 'أرشفة') + '</button>' : ''));
   var statusBox = s.org_type === 'موزع' ? '<span class="chip">موزع</span>' : '<div class="row">' + stChip(s.status) + (s.needs_review ? '<span class="chip flag">تحتاج مراجعة' + (s.review_note ? ': ' + h(s.review_note) : '') + '</span>' : '') +
-    (s.archived ? '<span class="chip st-Lost">مؤرشف</span>' : '') + '<select class="in" style="width:auto;min-height:34px;padding:4px 8px" id="stsel" aria-label="تغيير الحالة" onchange="changeStatus(\'' + s.id + '\',this.value)">' + opts(S.d.statuses.map(function (x) { return [x, x + ' – ' + STATUS_AR[x]]; }).concat([['-', UNCLASSIFIED]]), s.status || '-', 'تغيير الحالة…') + '</select>' +
+    (s.archived ? '<span class="chip st-Lost">مؤرشف</span>' : '') + '<select class="in" style="width:auto;min-height:34px;padding:4px 8px" id="stsel" aria-label="تغيير الحالة" onchange="changeStatus(\'' + s.id + '\',this.value)">' + opts(S.d.statuses.map(function (x) { return [x, stAr(x)]; }).concat([['-', UNCLASSIFIED]]), s.status || '-', 'تغيير الحالة…') + '</select>' +
     '<label class="small row" style="gap:4px"><input type="checkbox" ' + (s.needs_review ? 'checked' : '') + ' onchange="toggleReview(\'' + s.id + '\',this.checked)"> تحتاج مراجعة</label></div>' +
-    (s.status && STATUS_AR[s.status] && S.d.statuses.indexOf(s.status) < 0 ? '<div class="xs muted" style="margin-top:4px">الحالة «' + h(s.status) + '» قديمة ومش موجودة في القايمة الجديدة. اختار حالة جديدة لما تحب.</div>' : '') +
+    (s.status && STATUS_AR[s.status] && S.d.statuses.indexOf(s.status) < 0 ? '<div class="xs muted" style="margin-top:4px">الحالة «' + h(stAr(s.status)) + '» قديمة ومش موجودة في القايمة الجديدة. اختار حالة جديدة لما تحب.</div>' : '') +
     '<div class="row small" style="gap:12px;margin-top:6px" id="flagBox"><span class="muted xs">العلامات:</span>' + flagList().map(function (f) { var auto = f[0] === 'flag_visited'; return '<label class="row" style="gap:4px"' + (auto ? ' title="بتتحسب لوحدها من الزيارات"' : '') + '><input type="checkbox" data-flag="' + f[0] + '" ' + (s[f[0]] ? 'checked' : '') + (auto ? ' disabled' : ' onchange="setFlag(\'' + s.id + '\',\'' + f[0] + '\',this)"') + '> ' + f[1] + (auto ? ' <span class="xs muted">(من الزيارات)</span>' : '') + '</label>'; }).join('') + '</div>';
   var body = '';
   if (tab === 'overview') {
@@ -618,7 +620,7 @@ function viewSchool() {
     var samples = (X.samplesBy[s.id] || []).slice().sort(sampleOrder);
     body = (s.org_type === 'موزع' ? '' : '<div class="row sec"><button class="btn p" id="smBtn" onclick="sampleModal(\'' + s.id + '\')">+ سجّل عينة</button></div>') + '<div class="card pad"><div class="tl">' + (visits.map(function (v) {
       var vf = X.filesByVisit[v.id] || [];
-      return '<div><div class="row"><b>' + fd(v.date) + ' · ' + h(v.channel) + '</b>' + (v.purpose ? '<span class="chip">' + h(v.purpose) + '</span>' : '') + (v.status_after ? '<span class="xs muted">الحالة ← ' + h(v.status_after) + '</span>' : '') + '<button class="btn g s" style="margin-inline-start:auto" onclick="showVisit(\'' + v.id + '\')">التفاصيل</button></div>' +
+      return '<div><div class="row"><b>' + fd(v.date) + ' · ' + h(v.channel) + '</b>' + (v.purpose ? '<span class="chip">' + h(v.purpose) + '</span>' : '') + (v.status_after ? '<span class="xs muted">الحالة ← ' + h(stAr(v.status_after)) + '</span>' : '') + '<button class="btn g s" style="margin-inline-start:auto" onclick="showVisit(\'' + v.id + '\')">التفاصيل</button></div>' +
         (v.people ? '<div class="small muted">قابلت: ' + h(v.people) + '</div>' : '') + (v.outcome ? '<div class="small"><b>النتيجة:</b> ' + h(v.outcome) + '</div>' : '') + (v.notes ? '<div class="small" style="white-space:pre-wrap">' + h(v.notes) + '</div>' : '') +
         (v.books ? '<div class="xs muted" style="white-space:pre-wrap">📚 ' + h(v.books) + '</div>' : '') + (vf.length ? '<div class="row xs">' + vf.map(fileLink).join('') + '</div>' : '') + '<div class="xs muted">سجلها ' + h(v.created_by) + '</div></div>';
     }).join('') || '<div class="empty">لم تُسجل زيارات بعد</div>') + '</div></div>' +
@@ -646,7 +648,7 @@ function changeStatus(id, st) {
   var old = X.school[id].status || UNCLASSIFIED;
   if (st === (X.school[id].status || '')) { render(); return; }
   if (!confirm('تغيير حالة المدرسة من "' + old + '" إلى "' + (st || UNCLASSIFIED) + '"؟')) { render(); return; }
-  call('setStatus', { id: id, status: st }).then(function (s) { upsert(S.d.schools, s); index(); toast('تم تغيير الحالة إلى ' + (st || UNCLASSIFIED)); render(); }).catch(fail);
+  call('setStatus', { id: id, status: st }).then(function (s) { upsert(S.d.schools, s); index(); toast('تم تغيير الحالة إلى ' + (st && st !== '-' ? stAr(st) : UNCLASSIFIED)); render(); }).catch(fail);
 }
 function setFlag(id, key, box) {
   box.disabled = true;
@@ -692,7 +694,7 @@ function viewSchoolForm() {
   var dl = function (id, list) { return '<datalist id="' + id + '">' + list.map(function (x) { return '<option value="' + h(x) + '">'; }).join('') + '</datalist>'; };
   var fld = function (id, label, input, hint) { return '<div class="f"><label class="l" for="' + id + '">' + label + '</label>' + input + (hint ? '<div class="hint">' + hint + '</div>' : '') + '</div>'; };
   var inp = function (id, v, extra) { return '<input class="in" id="' + id + '" value="' + h(v) + '" ' + (extra || '') + '>'; };
-  return pageTop(S.p.id ? 'تعديل: ' + h(s.name) : 'مدرسة جديدة') + '<div class="card pad" style="max-width:820px"><div id="ferr"></div><div class="grid g2">' +
+  return pageTop(S.p.id ? 'تعديل: ' + h(s.name) : 'مدرسة جديدة') + '<div class="card pad" style="max-width:820px"><div id="ferr"></div><div id="s_dup"></div><div class="grid g2">' +
     fld('s_name', 'اسم المدرسة *', inp('s_name', s.name, 'required')) + fld('s_code', 'الكود (اختياري)', inp('s_code', s.code)) +
     fld('s_org', 'النوع', '<select class="in" id="s_org">' + opts(['مدرسة', 'موزع'], s.org_type) + '</select>') +
     fld('s_kind', 'نوع المدرسة', '<select class="in" id="s_kind">' + opts(uniq(KINDS.concat(live.map(function (x) { return x.kind; }))), s.kind, '—') + '</select>') +
@@ -700,7 +702,7 @@ function viewSchoolForm() {
     fld('s_area', 'المنطقة', inp('s_area', s.area, 'list="dl_area"') + dl('dl_area', uniq(live.map(function (x) { return x.area; })))) +
     fld('s_address', 'العنوان', inp('s_address', s.address)) + fld('s_phone', 'هاتف المدرسة', inp('s_phone', s.phone, 'dir="ltr" inputmode="tel"'), 'موبايل 01xxxxxxxxx أو أرضي بالكود 02xxxxxxxx') +
     fld('s_email', 'البريد', inp('s_email', s.email, 'dir="ltr" type="email"')) +
-    fld('s_status', 'الحالة', '<select class="in" id="s_status">' + opts(S.d.statuses.map(function (x) { return [x, x + ' – ' + STATUS_AR[x]]; }), s.status, UNCLASSIFIED) + '</select>') +
+    fld('s_status', 'الحالة', '<select class="in" id="s_status">' + opts(S.d.statuses.map(function (x) { return [x, stAr(x)]; }), s.status, UNCLASSIFIED) + '</select>') +
     fld('s_supply', 'التوريد', '<select class="in" id="s_supply">' + opts([['مباشر', 'مباشر'], ['عبر موزع', 'عبر موزع']], s.supply, 'غير محدد') + '</select>') +
     fld('s_dist', 'الموزع', '<select class="in" id="s_dist">' + opts(live.filter(function (x) { return x.org_type === 'موزع'; }).map(function (x) { return [x.id, x.name]; }), s.distributor_id, 'بدون موزع') + '</select>') +
     fld('s_stages', 'المراحل الفرنسية', inp('s_stages', s.stages, 'placeholder="مثال: KG، ابتدائي، إعدادي"')) + fld('s_students', 'عدد الطلاب (تقريبي)', inp('s_students', s.students, 'inputmode="numeric"')) + '</div>' +
@@ -709,6 +711,13 @@ function viewSchoolForm() {
     '<div class="row"><button class="btn p" id="s_save" onclick="saveSchool()">حفظ</button><button class="btn" onclick="goBack()">إلغاء</button></div></div>';
 }
 function saveSchool(confirmDup) {
+  if (!S.p.id && !confirmDup) {
+    checkSchoolDup();
+    var box = $('#s_dup');
+    // an identical name goes on to the server, which already asks «ليست نفس المدرسة – احفظ كمدرسة جديدة»
+    if (box && box.dataset.open && !box.dataset.exact) { box.scrollIntoView({ block: 'center' }); box.classList.add('flash'); setTimeout(function () { box.classList.remove('flash'); }, 900); return; }
+    if (box && box.dataset.ok) confirmDup = true;
+  }
   var b = $('#s_save'); busy(b, true);
   var p = { id: S.p.id || '', name: val('s_name'), code: val('s_code'), org_type: val('s_org'), kind: val('s_kind'), governorate: val('s_gov'), area: val('s_area'), address: val('s_address'),
     phone: val('s_phone'), email: val('s_email'), status: val('s_status'), distributor_id: val('s_dist'), supply: val('s_supply'), stages: val('s_stages'), students: val('s_students'), notes: val('s_notes'),
@@ -724,6 +733,49 @@ function saveSchool(confirmDup) {
     S.back.pop(); go('school', { id: r.id }, true);
   }).catch(function (e) { busy(b, false); $('#ferr').innerHTML = '<div class="note bad">' + h(e.message) + '</div>'; window.scrollTo(0, 0); });
 }
+
+/* v2.2: while typing a NEW school's name or phone, show schools with a similar name or the same number.
+   It never blocks: «كمّل إضافة» closes it and the save goes on. Pressing حفظ with the warning still open only points to it. */
+var DUP_STOP = /^(school|schools|language|languages|lang|int|intl|international|the|of|and|مدرسه|مدارس|لغات|الخاصه|الدوليه|للغات)$/;
+function nameTokens(s) { return norm(s).replace(/[^a-z0-9\u0600-\u06ff]+/g, ' ').split(' ').filter(function (w) { return w.length > 1 && !DUP_STOP.test(w); }); }
+function phoneKey(v) { var d = String(v || '').replace(/\D/g, '').replace(/^00/, ''); if (/^20\d{9,10}$/.test(d)) d = d.slice(2); d = d.replace(/^0/, ''); return d.length >= 8 ? d : ''; }
+function similarSchools(name) {
+  var a = nameTokens(name), ak = a.join(''); if (ak.length < 3) return [];
+  return S.d.schools.filter(function (s) { return !s.archived; }).map(function (s) {
+    var b = nameTokens(s.name), bk = b.join(''), score = 0;
+    if (!bk) return null;
+    if (ak === bk) score = 3;
+    else if (Math.min(ak.length, bk.length) >= 4 && (ak.indexOf(bk) >= 0 || bk.indexOf(ak) >= 0)) score = 2;
+    else { var shared = a.filter(function (w) { return w.length > 2 && b.indexOf(w) >= 0; }).length; if (shared && shared / Math.min(a.length, b.length) >= 0.6) score = 1 + shared / Math.max(a.length, b.length); }
+    return score ? { s: s, score: score } : null;
+  }).filter(Boolean).sort(function (x, y) { return y.score - x.score; }).slice(0, 5);
+}
+function samePhone(v) {
+  var k = phoneKey(v), out = []; if (!k) return out;
+  S.d.schools.forEach(function (s) { if (!s.archived && String(s.phone || '').split(/[\/،,;\n]+/).some(function (x) { return phoneKey(x) === k; })) out.push({ s: s, why: 'رقم المدرسة' }); });
+  S.d.contacts.forEach(function (c) { if (!c.archived && [c.mobile, c.mobile2, c.whatsapp].some(function (x) { return phoneKey(x) === k; })) { var s = X.school[c.school_id]; if (s && !s.archived) out.push({ s: s, why: 'موبايل ' + c.name }); } });
+  return out.slice(0, 5);
+}
+function checkSchoolDup() {
+  var box = $('#s_dup'); if (!box || S.p.id) return;
+  var names = similarSchools(val('s_name')), phones = samePhone(val('s_phone'));
+  var sig = names.map(function (x) { return x.s.id; }).join(',') + '|' + phones.map(function (x) { return x.s.id + x.why; }).join(',');
+  if (!names.length && !phones.length) { box.innerHTML = ''; delete box.dataset.open; delete box.dataset.ok; box.dataset.sig = ''; return; }
+  if (box.dataset.sig === sig) return;
+  box.dataset.sig = sig; box.dataset.open = '1'; delete box.dataset.ok;
+  if (names.some(function (x) { return x.score === 3; })) box.dataset.exact = '1'; else delete box.dataset.exact;
+  var row = function (s, extra) { return '<div class="row small" style="margin:4px 0;gap:8px"><span><b>' + h(s.name) + '</b> <span class="muted xs">' + h([s.code, s.governorate, s.area, s.org_type === 'موزع' ? 'موزع' : stAr(s.status)].filter(Boolean).join(' · ')) + (extra ? ' · ' + h(extra) : '') + '</span></span><button type="button" class="btn s" style="margin-inline-start:auto" data-open="' + s.id + '" onclick="go(\'school\',{id:\'' + s.id + '\'})">افتح المدرسة</button></div>'; };
+  box.innerHTML = '<div class="note warn" role="alert">' +
+    (names.length ? '<b>فيه مدارس اسمها قريب من اللي بتكتبه:</b>' + names.map(function (x) { return row(x.s); }).join('') : '') +
+    (phones.length ? '<b' + (names.length ? ' style="display:block;margin-top:8px"' : '') + '>الرقم ده متسجل قبل كده:</b>' + phones.map(function (x) { return row(x.s, x.why); }).join('') : '') +
+    '<div class="row" style="margin-top:8px"><button type="button" class="btn s p" id="s_dup_ok" onclick="dupContinue()">كمّل إضافة</button><span class="xs muted">لو دي مدرسة جديدة فعلًا، كمّل عادي.</span></div></div>';
+}
+function dupContinue() { var box = $('#s_dup'); delete box.dataset.open; box.dataset.ok = '1'; box.innerHTML = '<div class="xs muted" style="margin-bottom:8px">شفت التنبيه وكمّلت إضافة. الحفظ هيكمّل عادي.</div>'; }
+AFTER.schoolForm = function () {
+  if (S.p.id) return;
+  var tm; var later = function () { clearTimeout(tm); tm = setTimeout(checkSchoolDup, 300); };
+  ['s_name', 's_phone'].forEach(function (id) { var e = $('#' + id); if (e) { e.addEventListener('input', later); e.addEventListener('change', checkSchoolDup); } });
+};
 
 /* ================= pickers ================= */
 function pickerInput(id, ph) { return '<input class="in" id="' + id + '" placeholder="' + h(ph) + '" autocomplete="off"><ul class="hide" id="' + id + '_l"></ul>'; }
@@ -818,20 +870,20 @@ function viewVisitForm() {
     '<div class="f"><label class="l" for="v_channel">نوع التواصل</label><select class="in" id="v_channel">' + opts(CHANNELS, 'زيارة') + '</select></div>' +
     '<div class="f"><label class="l" for="v_purpose">الهدف</label><select class="in" id="v_purpose">' + opts(PURPOSES, '', '—') + '</select></div></div>' +
     '<div class="f"><label class="l">قابلت / تواصلت مع</label><div id="v_people_box" class="row small"></div><input class="in" id="v_people_extra" placeholder="أسماء أخرى (اختياري)" style="margin-top:6px"></div>' +
-    '<div class="f"><label class="l">الكتب المعروضة</label><div id="v_books"></div><button class="btn s" type="button" onclick="addVisitBook()">+ كتاب</button></div>' +
+    '<div class="f"><label class="l">الكتب المعروضة</label><div id="v_books_note" class="xs muted" style="margin-bottom:6px"></div><div id="v_books"></div><button class="btn s" type="button" onclick="addVisitBook()">+ كتاب</button></div>' +
     '<div class="f"><label class="l" for="v_outcome">النتيجة باختصار</label><input class="in" id="v_outcome" placeholder="مثال: طلبوا عينة من Astérisque 1 و2"></div>' +
     '<div class="f"><label class="l" for="v_notes">التقرير / الملاحظات</label><textarea class="in" id="v_notes" rows="5" placeholder="تفاصيل الزيارة، المنافسين، احتياجات المدرسة…"></textarea></div>' +
     '<div class="f"><label class="l" for="v_files">مرفقات (تقرير PDF أو Word أو صور)</label><input class="in" id="v_files" type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,image/*"><div class="hint">الصور بتتصغر تلقائيًا قبل الرفع. الحد الأقصى 5 ميجابايت للملف.</div></div>' +
-    '<div class="grid g3" style="gap:8px"><div class="f"><label class="l" for="v_status">حالة المدرسة بعد التواصل</label><select class="in" id="v_status">' + opts(S.d.statuses.map(function (x) { return [x, x + ' – ' + STATUS_AR[x]]; }), '', 'بدون تغيير' + (s && s.status ? ' (' + s.status + ')' : '')) + '</select></div>' +
+    '<div class="grid g3" style="gap:8px"><div class="f"><label class="l" for="v_status">حالة المدرسة بعد التواصل</label><select class="in" id="v_status">' + opts(S.d.statuses.map(function (x) { return [x, stAr(x)]; }), '', 'بدون تغيير' + (s && s.status ? ' (' + stAr(s.status) + ')' : '')) + '</select></div>' +
     '<div class="f"><label class="l" for="v_next">موعد التواصل القادم</label><input class="in" type="date" id="v_next" min="' + today() + '"><div class="row xs" style="margin-top:4px">' + [3, 7, 14, 30].map(function (n) { return '<button type="button" class="btn s" onclick="$(\'#v_next\').value=addDays(today(),' + n + ');$(\'#v_next\').dataset.touched=1">بعد ' + n + ' يوم</button>'; }).join('') + '</div></div>' +
     '<div class="f"><label class="l" for="v_fu">المطلوب في المتابعة</label><input class="in" id="v_fu" placeholder="مثال: الاتصال بعد إرسال العينة"></div></div>' +
     '<div class="row small" style="gap:14px;margin-bottom:10px"><span class="muted xs">علامات على المدرسة (مش بتغيّر الحالة):</span><label class="row" style="gap:4px"><input type="checkbox" id="v_fsample"> سبنا عينة</label><label class="row" style="gap:4px"><input type="checkbox" id="v_foffer"> اتقدم لها عرض</label><span class="xs muted">«اتزارت» بتتحط لوحدها مع أي زيارة.</span></div>' +
     '<div class="row"><button class="btn p" id="v_save" onclick="saveVisit()">حفظ</button><button class="btn" onclick="goBack()">إلغاء</button><span id="v_prog" class="small muted"></span></div></div>';
 }
 AFTER.visitNew = function () {
-  attachPicker('v_school', schoolSource, function (it) { visitPeople(it.id); });
-  var sid = S.p.school; if (sid && X.school[sid]) { var i = $('#v_school'); i.value = X.school[sid].name; i.dataset.id = sid; visitPeople(sid); }
+  attachPicker('v_school', schoolSource, function (it) { visitPeople(it.id); prefillVisitBooks(it.id); });
   addVisitBook();
+  var sid = S.p.school; if (sid && X.school[sid]) { var i = $('#v_school'); i.value = X.school[sid].name; i.dataset.id = sid; visitPeople(sid); prefillVisitBooks(sid); }
   var nx = $('#v_next'), fu = $('#v_fu'), mark = function () { this.dataset.touched = 1; };
   nx.addEventListener('input', mark); nx.addEventListener('change', mark); fu.addEventListener('input', mark);
   $('#v_date').addEventListener('change', suggestNextDate);
@@ -866,10 +918,29 @@ function visitPeople(sid) {
   box.innerHTML = cs.length ? cs.map(function (c) { return '<label class="chip" style="font-weight:500"><input type="checkbox" name="vp" value="' + h(c.name) + '"> ' + h(c.name) + '</label>'; }).join('') : '<span class="muted xs">لا توجد جهات اتصال مسجلة لهذه المدرسة</span>';
 }
 var vbCount = 0;
-function addVisitBook() {
+function addVisitBook(pre) {
   var n = ++vbCount, wrap = document.createElement('div'); wrap.className = 'row'; wrap.style.marginBottom = '6px'; wrap.dataset.vb = n;
   wrap.innerHTML = '<div class="pick" style="flex:1;min-width:220px">' + pickerInput('vb_' + n, 'ابحث في الكتالوج أو اكتب عنوانًا') + '</div><select class="in" style="width:auto" id="vbo_' + n + '" aria-label="النتيجة">' + opts(OUTCOMES, 'عُرض') + '</select><button class="btn g s d" type="button" onclick="this.parentNode.remove()" aria-label="حذف">✕</button>';
   $('#v_books').appendChild(wrap); attachPicker('vb_' + n, bookSource, function () {});
+  if (pre) { var bi = $('#vb_' + n); bi.value = pre.title; if (pre.book_id) bi.dataset.id = pre.book_id; wrap.dataset.auto = '1'; }
+  return wrap;
+}
+/* v2.2: picking the school fills «الكتب المعروضة» with its books «مستخدم حاليًا». Take off (✕) or change what was not offered this time.
+   Rows the user added stay; the empty search row stays for a book from the catalogue. */
+function schoolCurrentBooks(sid) {
+  var seen = {};
+  return S.d.schoolBooks.filter(function (r) { return r.school_id === sid && !r.archived && r.relation === 'مستخدم حاليًا' && (r.book_id || r.title); })
+    .filter(function (r) { var k = r.book_id || norm(r.title); if (seen[k]) return false; seen[k] = 1; return true; });
+}
+function prefillVisitBooks(sid) {
+  var box = $('#v_books'); if (!box) return;
+  $$('[data-vb]').forEach(function (w) { if (w.dataset.auto) box.removeChild(w); });
+  var list = sid ? schoolCurrentBooks(sid) : [], first = box.firstChild;
+  list.forEach(function (r) { var bk = r.book_id ? (S.d.books.filter(function (b) { return b.id === r.book_id; })[0] || {}) : {}; box.insertBefore(addVisitBook({ title: bk.title || r.title, book_id: r.book_id }), first); });
+  if (!$$('[data-vb]').some(function (w) { return !w.dataset.auto && !$('input', w).value.trim(); })) addVisitBook();
+  var note = $('#v_books_note');
+  if (note) note.textContent = !sid ? '' : list.length ? 'اتضاف ' + list.length + ' من كتب المدرسة الحالية («مستخدم حاليًا»). شيل بـ ✕ اللي ماتعرضش في الزيارة دي، أو غيّر نتيجته. خانة البحث تحت لأي كتاب تاني من الكتالوج.' : 'مفيش كتب «مستخدم حاليًا» متسجلة للمدرسة دي.';
+  suggestFollowupTitle();
 }
 function saveVisit() {
   var b = $('#v_save'), si = $('#v_school'), err = $('#verr');
@@ -933,7 +1004,7 @@ function showVisit(id) {
   var v = S.d.visits.filter(function (x) { return x.id === id; })[0]; if (!v) return;
   var vf = X.filesByVisit[v.id] || [];
   modal('<h3>' + h(v.channel) + ' · ' + fd(v.date) + '</h3><p class="b" style="margin:0"><a href="#" onclick="closeModal();go(\'school\',{id:\'' + v.school_id + '\'});return false">' + h(v.school) + '</a></p>' +
-    [['قابلت', v.people], ['الهدف', v.purpose], ['النتيجة', v.outcome], ['الكتب المعروضة', v.books], ['التقرير / الملاحظات', v.notes], ['الحالة', v.status_after ? (v.status_before || 'بدون') + ' ← ' + v.status_after : ''], ['موعد التواصل القادم', v.next_date ? fd(v.next_date) : ''], ['سجلها', v.created_by + ' · ' + v.created_at]]
+    [['قابلت', v.people], ['الهدف', v.purpose], ['النتيجة', v.outcome], ['الكتب المعروضة', v.books], ['التقرير / الملاحظات', v.notes], ['الحالة', v.status_after ? (v.status_before ? stAr(v.status_before) : 'بدون') + ' ← ' + stAr(v.status_after) : ''], ['موعد التواصل القادم', v.next_date ? fd(v.next_date) : ''], ['سجلها', v.created_by + ' · ' + v.created_at]]
       .filter(function (r) { return r[1]; }).map(function (r) { return '<div style="margin-top:10px"><div class="muted xs">' + r[0] + '</div><div class="small" style="white-space:pre-wrap">' + h(r[1]) + '</div></div>'; }).join('') +
     '<div style="margin-top:12px"><div class="muted xs">المرفقات</div><div class="row">' + (vf.map(fileLink).join('') || '<span class="small muted">لا يوجد</span>') + '</div>' +
     '<div class="row" style="margin-top:8px"><input class="in" style="flex:1" type="file" id="vmFiles" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,image/*"><button class="btn s" id="vmUp" onclick="addVisitFiles(\'' + v.id + '\')">رفع</button></div><div id="vmProg" class="xs muted"></div></div>' +
@@ -1248,7 +1319,7 @@ function fmtLog(t) {
   var list = d.changes || (d.field ? [d] : null);
   if (!list) return '<span class="muted">' + h(String(t).slice(0, 300)) + '</span>';
   return list.map(function (c) {
-    var v = function (x) { return x === '' || x === undefined ? '<span class="muted">فارغ</span>' : '«' + h(String(x).slice(0, 120)) + '»'; };
+    var v = function (x) { if (/status/.test(c.field) && STATUS_AR[x]) x = STATUS_AR[x]; return x === '' || x === undefined ? '<span class="muted">فارغ</span>' : '«' + h(String(x).slice(0, 120)) + '»'; };
     return (c.record ? '<span class="muted">' + h(c.record) + ' · </span>' : '') + '<b>' + h(FIELD_AR[c.field] || c.field) + '</b>: من ' + v(c.from) + ' إلى ' + v(c.to);
   }).join('<br>');
 }
