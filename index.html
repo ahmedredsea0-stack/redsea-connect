@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Redsea Connect"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="https://fonts.googleapis.com/css2?family=IBM&#43;Plex&#43;Sans&#43;Arabic:wght@400;500;600;700&amp;display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{--b9:#0f2a4f;--b8:#163c6f;--b7:#1a4a8a;--b6:#1f5aa8;--b5:#2f6ec4;--b1:#d9e6f7;--b0:#eef4fc;--ink:#0f1b2d;--mut:#55657a;--line:#e3e8ef;--bg:#f5f7fa;--ok:#15803d;--warn:#b45309;--bad:#b91c1c;--gold:#bc9e5c}
 *{box-sizing:border-box}
@@ -19,7 +19,7 @@ body{direction:rtl}
 a{color:var(--b6);text-decoration:none}
 button,input,select,textarea{font:inherit;color:inherit}
 .hide{display:none!important}
-/* layout */
+ 
 .app{display:flex;min-height:100vh}
 .side{width:236px;background:var(--b9);color:#dbe6f5;position:sticky;top:0;height:100vh;padding:16px 12px;display:flex;flex-direction:column;gap:4px;flex-shrink:0}
 .brand{display:flex;align-items:center;gap:10px;padding:6px 8px 16px}
@@ -43,7 +43,7 @@ button,input,select,textarea{font:inherit;color:inherit}
   .bottom .cnt{position:absolute;top:0;right:28%;background:#e11d48;color:#fff;border-radius:99px;font-size:10px;padding:0 5px}
   .top h1{font-size:19px}
 }
-/* parts */
+ 
 .card{background:#fff;border:1px solid var(--line);border-radius:12px}
 .pad{padding:16px}
 .sec{margin-bottom:16px}.sec>h2{font-size:15px;margin:0;padding:12px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
@@ -60,7 +60,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .in,select.in,textarea.in{width:100%;border:1px solid #cfd8e3;border-radius:8px;padding:8px 10px;background:#fff;min-height:40px}
 textarea.in{min-height:90px;resize:vertical}
 .in:focus{outline:2px solid var(--b1);border-color:var(--b5)}
-/* v2.1 date fields: the browser's own text (often month/day/year) is hidden; day/month/year is drawn on top, the Arabic date under it */
+ 
 .dwrap{display:inline-flex;flex-direction:column;vertical-align:top}
 .dwrap.blk{display:block}
 .dbox{position:relative;display:block}
@@ -110,7 +110,7 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}
 @keyframes sp{to{transform:rotate(360deg)}}
 .ltr{direction:ltr;unicode-bidi:embed;display:inline-block}
 .scroll{overflow-x:auto}
-/* phones: the schools and contacts tables become readable cards (labels come from the table headers) */
+ 
 @media (max-width:700px){
   .card.scroll{overflow-x:visible}
   .card.scroll:has(table.cards){background:none;border:0}
@@ -154,19 +154,19 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}
 <script>var LOGO = 'data:image/png;base64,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';</script>
 <script src="vendor/xlsx.full.min.js" defer></script>
 <script>
-/* ================= core ================= */
+ 
 var S = { token: null, me: null, d: null, view: 'home', p: {}, back: [], f: {}, limit: 100, fuLimit: 300 };
-var X = {}; // indexes
+var X = {}; 
 var STATUS_AR = { 'Prospect': 'مستهدف', 'Active Customer': 'عميل حالي', 'Lost': 'مرفوض', 'Inactive': 'متوقف', 'Visited': 'تمت زيارته', 'Sampling': 'عينات', 'Negotiating': 'تفاوض' };
 function flagList() { return (S.d && S.d.flags) || [['flag_sample', 'سبنا عينة'], ['flag_visited', 'اتزارت'], ['flag_offer', 'اتقدم لها عرض']]; }
 function hasFlag(s) { return flagList().some(function (f) { return s[f[0]]; }); }
 function flagChips(s) { return flagList().filter(function (f) { return s[f[0]]; }).map(function (f) { return ' <span class="chip fl">' + f[1] + '</span>'; }).join(''); }
-/* «قيد المتابعة»: a school that is not a customer, not refused and not stopped, with at least one mark. */
+ 
 function isFollowing(s) { return ['Active Customer', 'Lost', 'Inactive'].indexOf(s.status) < 0 && hasFlag(s); }
 var CHANNELS = ['زيارة', 'مكالمة', 'واتساب', 'إيميل', 'اجتماع'];
 var PURPOSES = ['تعريف بالشركة', 'عرض كتب', 'متابعة', 'تسليم عينات', 'تفاوض', 'حل مشكلة', 'أخرى'];
 var OUTCOMES = ['عُرض', 'مهتمون', 'تركنا عينة', 'اختارته المدرسة', 'رفضته المدرسة', 'مؤجل'];
-var KINDS = ['إنترناشونال', 'ناشونال', 'لغات', 'أخرى']; // v2.3 «نوع المدرسة» (Ahmed 24/12/2026); the server checks the same list
+var KINDS = ['إنترناشونال', 'ناشونال', 'لغات', 'أخرى']; 
 var ROLES = ['مشرف/ة اللغة الفرنسية', 'مدرس/ة', 'مدير/ة', 'إدارة المدرسة', 'صاحب/ة المدرسة', 'منسق/ة', 'المشتريات', 'أخرى'];
 
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -199,11 +199,11 @@ function busy(btn, on, label) {
 }
 function fail(e, btn) { busy(btn, false); toast(e.message || String(e), true); }
 
-/* dates */
+ 
 function today() { return S.d ? S.d.today : new Date().toISOString().slice(0, 10); }
 function addDays(iso, n) { var d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); }
 function daysBetween(a, b) { return Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 86400000); }
-// v2.1: every <input type="date"> shows day/month/year whatever the phone's language, plus the date in Arabic words under it. Display only: the value stays yyyy-mm-dd.
+
 var AR_DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
 var AR_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 function arDigits(s) { return String(s).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.charAt(+d); }); }
@@ -219,7 +219,7 @@ function decorateDate(el) {
   var box = document.createElement('span'); box.className = 'dbox';
   var show = document.createElement('span'); show.className = 'dshow'; show.setAttribute('aria-hidden', 'true');
   el.parentNode.insertBefore(w, el); w.appendChild(box); box.appendChild(el); box.appendChild(show);
-  // the Arabic date goes under EVERY date field (fields in a row get it under the field, inside the same box)
+  
   var hint = document.createElement('span'); hint.className = 'dlong xs muted'; hint.id = (el.id || 'd') + '_long';
   if (inField) w.parentNode.insertBefore(hint, w.nextSibling); else w.appendChild(hint);
   var desc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
@@ -242,10 +242,10 @@ function dueChip(iso) {
   if (n === 0) return '<span class="due-today">اليوم</span>';
   return '<span class="muted">' + fd(iso) + ' (' + rel(iso) + ')</span>';
 }
-/* An empty status means «not classified yet» (غير مصنّف): it is kept empty in the sheet and shown as the fifth status. */
+ 
 var UNCLASSIFIED = 'غير مصنّف';
-/* Statuses are stored in English in the sheet and shown in Arabic (مستهدف، عميل حالي، مرفوض، متوقف، غير مصنّف). */
-/* v2.3: school holidays and seasons, from «الإعدادات». They only warn: nothing is changed or blocked. */
+ 
+ 
 function settingsOf(type) { return ((S.d && S.d.settings) || []).filter(function (x) { return !x.archived && x.type === type; }); }
 function vacKinds(v) { return String(v.kinds || '').split(/[،,]+/).map(function (k) { return k.trim(); }).filter(Boolean); }
 function vacationOn(s, iso) {
@@ -253,7 +253,7 @@ function vacationOn(s, iso) {
   return settingsOf('أجازة').filter(function (v) { return v.from && v.to && iso >= v.from && iso <= v.to && vacKinds(v).indexOf(s.kind) >= 0; })[0] || null;
 }
 function vacText(v) { return '«' + h(v.name) + '» من ' + fd(v.from) + ' لـ ' + fd(v.to); }
-/* dates: [[label, iso], …] → the warning lines for the ones inside the school's holiday */
+ 
 function holidayHits(sid, dates) {
   var s = X.school[sid];
   return dates.filter(function (d) { return d[1] && vacationOn(s, d[1]); }).map(function (d) { return d[0] + ' ' + fd(d[1]) + ' جوه ' + vacText(vacationOn(s, d[1])); });
@@ -262,7 +262,7 @@ function kindMissing(sid) { var s = X.school[sid]; return s && s.org_type !== '�
 function kindNoteHtml(sid) {
   return kindMissing(sid) ? '<div class="note warn small" style="margin-top:6px">نوع المدرسة مش محدد، فالبرنامج مش هيقدر ينبهك لو التاريخ في أجازة. حدده من «تعديل» في صفحة المدرسة.</div>' : '';
 }
-/* Shows the warning in box (once per set of dates). Returns true when the save may go on. */
+ 
 function holidayGate(box, sid, dates, again) {
   if (!box) return true;
   var hits = holidayHits(sid, dates), sig = hits.join('|');
@@ -275,7 +275,7 @@ function holidayGate(box, sid, dates, again) {
   box.scrollIntoView({ block: 'center' });
   return false;
 }
-/* v2.3.1: the same warning shows right under a date field as soon as the date is set (before any save). */
+ 
 function holLive(id, sid, label) {
   var inp = $('#' + id); if (!inp) return;
   var f = inp.closest('.f') || inp.parentNode, w = $('#' + id + '_hw');
@@ -290,7 +290,7 @@ function seasonOf(iso) {
   return settingsOf('موسم').filter(function (x) { var a = +x.from, b = +x.to; return a && b && (a <= b ? m >= a && m <= b : m >= a || m <= b); })[0] || null;
 }
 function monthsText(x) { return AR_MONTHS[+x.from - 1] + ' – ' + AR_MONTHS[+x.to - 1]; }
-function stAr(s) { return s ? (STATUS_AR[s] || s) : UNCLASSIFIED; } // v2.2: status shown in Arabic everywhere; the stored value stays English
+function stAr(s) { return s ? (STATUS_AR[s] || s) : UNCLASSIFIED; } 
 function stChip(s) { return s ? '<span class="chip st-' + s.split(' ')[0] + '" title="' + h(s) + '">' + h(STATUS_AR[s] || s) + '</span>' : '<span class="chip st-None">' + UNCLASSIFIED + '</span>'; }
 function phoneLinks(p) {
   if (!p) return '';
@@ -299,7 +299,7 @@ function phoneLinks(p) {
 function norm(s) { return String(s || '').toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي'); }
 function match(q, fields) { q = norm(q); if (!q) return true; var t = norm(fields.join(' ')); return q.split(/\s+/).every(function (w) { return t.indexOf(w) >= 0; }); }
 
-/* ================= data ================= */
+ 
 function index() {
   var d = S.d; X = { school: {}, contactsBy: {}, sbBy: {}, visitsBy: {}, fuBy: {}, filesBy: {}, filesByVisit: {}, book: {} };
   d.schools.forEach(function (s) { X.school[s.id] = s; });
@@ -323,13 +323,13 @@ function seriesUsed(id) {
   return Object.keys(seen);
 }
 function supervisor(id) {
-  // The main supervisor is only the contact set on the school. The order of contacts means nothing.
+  
   var s = X.school[id], sid = s && s.supervisor_id;
   return sid ? (X.contactsBy[id] || []).filter(function (c) { return c.id === sid; })[0] : undefined;
 }
 function openFollowups() { return S.d.followups.filter(function (f) { return !f.archived && f.state === 'مفتوحة'; }); }
 
-/* ================= shell ================= */
+ 
 var NAV = [
   ['home', 'Dashboard', 'لوحة التحكم', 'M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z'],
   ['schools', 'Schools', 'المدارس', 'M12 3L1 9l11 6 9-4.91V17h2V9L12 3zM5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z'],
@@ -338,9 +338,8 @@ var NAV = [
   ['followups', 'Follow-ups', 'المتابعات', 'M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z'],
   ['samples', 'Samples', 'العينات', 'M20 6h-8l-2-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-6 10H6v-2h8v2zm4-4H6v-2h12v2z'],
   ['catalog', 'Publishers & Books', 'الناشرون والكتب', 'M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z'],
-  ['excel', 'Import / Export', 'استيراد وتصدير Excel', 'M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z'],
   ['review', 'Data review', 'بنود تحتاج قرارك', 'M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z', 'admin'],
-  ['settings', 'Settings', 'الإعدادات', 'M19.14 12.94a7.07 7.07 0 0 0 0-1.88l2.03-1.58-1.92-3.32-2.39.96a7 7 0 0 0-1.63-.94L14.87 3h-3.84l-.36 2.18c-.58.24-1.13.55-1.63.94l-2.39-.96-1.92 3.32 2.03 1.58a7.07 7.07 0 0 0 0 1.88l-2.03 1.58 1.92 3.32 2.39-.96c.5.39 1.05.7 1.63.94l.36 2.18h3.84l.36-2.18c.58-.24 1.13-.55 1.63-.94l2.39.96 1.92-3.32-2.03-1.58zM12.95 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z', 'admin'],
+  ['settings', 'Settings', 'الإعدادات', 'M19.14 12.94a7.07 7.07 0 0 0 0-1.88l2.03-1.58-1.92-3.32-2.39.96a7 7 0 0 0-1.63-.94L14.87 3h-3.84l-.36 2.18c-.58.24-1.13.55-1.63.94l-2.39-.96-1.92 3.32 2.03 1.58a7.07 7.07 0 0 0 0 1.88l-2.03 1.58 1.92 3.32 2.39-.96c.5.39 1.05.7 1.63.94l.36 2.18h3.84l.36-2.18c.58-.24 1.13-.55 1.63-.94l2.39.96 1.92-3.32-2.03-1.58zM12.95 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z'],
   ['users', 'Users', 'المستخدمون والسجل', 'M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z', 'admin']
 ];
 var BOTTOM = ['home', 'schools', 'visitNew', 'followups', 'more'];
@@ -380,7 +379,7 @@ function render() {
   if (!S.me) return;
   if (S.me.must_change) { document.body.innerHTML = viewAccount(true); return; }
   var V = { home: viewHome, schools: viewSchools, school: viewSchool, schoolForm: viewSchoolForm, contacts: viewContacts, visits: viewVisits,
-    visitNew: viewVisitForm, followups: viewFollowups, samples: viewSamples, catalog: viewCatalog, excel: viewExcel, review: viewReview, users: viewUsers, settings: viewSettings,
+    visitNew: viewVisitForm, followups: viewFollowups, samples: viewSamples, catalog: viewCatalog, excel: viewSettings, review: viewReview, users: viewUsers, settings: viewSettings,
     account: viewAccount, more: viewMore }[S.view] || viewHome;
   var html;
   try { html = V(); } catch (e) { html = '<div class="note bad">حدث خطأ في عرض الصفحة: ' + h(e.message) + '</div>'; console.error(e); }
@@ -388,7 +387,7 @@ function render() {
   labelTables();
   if (AFTER[S.view]) AFTER[S.view]();
 }
-/** Phones: each cell gets its column title (from the table header) so a row can be shown as a card. */
+ 
 function labelTables() {
   $$('table.t.cards').forEach(function (t) {
     var heads = $$('thead th', t).map(function (th) { return th.textContent.trim(); });
@@ -397,7 +396,7 @@ function labelTables() {
 }
 var AFTER = {};
 
-/* ================= sign-in ================= */
+ 
 function viewLogin(state) {
   var setup = state && !state.ready;
   return '<div class="login"><div class="card"><img src="' + LOGO + '" alt=""><h2 style="text-align:center;margin:0 0 2px">Redsea Connect</h2><p class="muted small" style="text-align:center;margin:0 0 18px">' +
@@ -433,7 +432,7 @@ function doReset(token) {
   call('resetWithLink', { reset: token, password: $('#rp1').value }).then(function (r) { toast('تم حفظ كلمة المرور الجديدة'); return afterSignIn(r); })
     .catch(function (e) { busy(b, false); $('#lerr').innerHTML = '<div class="note bad">' + h(e.message) + '</div>'; });
 }
-/** Query parameters of the web app link (e.g. ?reset=…), read the way Apps Script pages allow. */
+ 
 function urlParams(cb) {
   try { google.script.url.getLocation(function (l) { cb((l && l.parameter) || {}); }); } catch (e) { cb({}); }
 }
@@ -452,7 +451,7 @@ function doSetup() {
   call('setup', { code: val('sc'), name: val('sn'), email: val('le'), password: $('#lp').value }).then(afterSignIn).catch(function (e) { busy(b, false); $('#lerr').innerHTML = '<div class="note bad">' + h(e.message) + '</div>'; });
 }
 function signOut(expired) {
-  if (S.token && !expired) call('logout').catch(function () {}); // sent with the current token before it is cleared
+  if (S.token && !expired) call('logout').catch(function () {}); 
   S.token = null; S.me = null; S.d = null; store('rs_token', null);
   start(expired ? 'انتهت الجلسة، سجّل الدخول مرة أخرى' : '', true);
 }
@@ -496,7 +495,7 @@ function viewMore() {
   return pageTop('المزيد', h(S.me.name)) + '<div class="card list">' + items + '<div class="click" onclick="go(\'account\')"><b>حسابي وكلمة المرور</b></div><div class="click" onclick="signOut()"><b class="muted">تسجيل الخروج</b></div></div>';
 }
 
-/* ================= dashboard ================= */
+ 
 function viewHome() {
   var d = S.d, t = today(), schools = d.schools.filter(function (s) { return !s.archived && s.org_type !== 'موزع'; });
   var by = {}; schools.forEach(function (s) { by[s.status || ''] = (by[s.status || ''] || 0) + 1; });
@@ -527,7 +526,7 @@ function viewHome() {
     '<div class="card sec"><h2>مدارس بدون تواصل منذ 60 يومًا أو أكثر <span class="chip">' + quiet.length + '</span>' + (quiet.length ? '<button class="btn s act" id="qfBtn" onclick="quietFollowups(this)">اعمل متابعات للكل</button>' : '') + '</h2><div class="list">' +
     (quiet.slice(0, 10).map(function (s) { return '<div class="click row" onclick="go(\'school\',{id:\'' + s.id + '\'})"><span class="b">' + h(s.name) + '</span><span class="muted xs" style="margin-inline-start:auto">' + (s.last_contact ? 'آخر تواصل ' + fd(s.last_contact) : 'لا يوجد تواصل مسجل') + '</span></div>'; }).join('') || '<div class="empty">كل العملاء تم التواصل معهم مؤخرًا</div>') + '</div></div></div>';
 }
-/* Scope of the 60-day list, the button and the morning e-mail: Active Customers, plus any school with a recorded visit. */
+ 
 function inScope(s, visited) { return !s.archived && s.org_type !== 'موزع' && (s.status === 'Active Customer' || !!visited[s.id]); }
 function quietSchools(t) {
   var visited = {}; S.d.visits.forEach(function (v) { if (!v.archived && v.school_id) visited[v.school_id] = 1; });
@@ -555,7 +554,7 @@ function visitRow(v) {
     '<div class="small muted">' + fd(v.date) + (v.people ? ' · ' + h(v.people) : '') + (v.files && v.files !== '0' ? ' · 📎 ' + v.files : '') + '</div>' + (v.outcome ? '<div class="small">' + h(v.outcome) + '</div>' : '') + '</div>';
 }
 
-/* ================= schools ================= */
+ 
 function uniq(list) { var o = {}; list.forEach(function (x) { if (x) o[x] = 1; }); return Object.keys(o).sort(function (a, b) { return a.localeCompare(b, 'ar'); }); }
 function opts(list, sel, empty) { return (empty !== undefined ? '<option value="">' + empty + '</option>' : '') + list.map(function (x) { var v = Array.isArray(x) ? x[0] : x, l = Array.isArray(x) ? x[1] : x; return '<option value="' + h(v) + '"' + (String(sel) === String(v) ? ' selected' : '') + '>' + h(l) + '</option>'; }).join(''); }
 function filteredSchools() {
@@ -763,7 +762,7 @@ function saveSchool(confirmDup) {
   if (!S.p.id && !confirmDup) {
     checkSchoolDup();
     var box = $('#s_dup');
-    // an identical name goes on to the server, which already asks «ليست نفس المدرسة – احفظ كمدرسة جديدة»
+    
     if (box && box.dataset.open && !box.dataset.exact) { box.scrollIntoView({ block: 'center' }); box.classList.add('flash'); setTimeout(function () { box.classList.remove('flash'); }, 900); return; }
     if (box && box.dataset.ok) confirmDup = true;
   }
@@ -783,8 +782,8 @@ function saveSchool(confirmDup) {
   }).catch(function (e) { busy(b, false); $('#ferr').innerHTML = '<div class="note bad">' + h(e.message) + '</div>'; window.scrollTo(0, 0); });
 }
 
-/* v2.2: while typing a NEW school's name or phone, show schools with a similar name or the same number.
-   It never blocks: «كمّل إضافة» closes it and the save goes on. Pressing حفظ with the warning still open only points to it. */
+
+
 var DUP_STOP = /^(school|schools|language|languages|lang|int|intl|international|the|of|and|مدرسه|مدارس|لغات|الخاصه|الدوليه|للغات)$/;
 function nameTokens(s) { return norm(s).replace(/[^a-z0-9\u0600-\u06ff]+/g, ' ').split(' ').filter(function (w) { return w.length > 1 && !DUP_STOP.test(w); }); }
 function phoneKey(v) { var d = String(v || '').replace(/\D/g, '').replace(/^00/, ''); if (/^20\d{9,10}$/.test(d)) d = d.slice(2); d = d.replace(/^0/, ''); return d.length >= 8 ? d : ''; }
@@ -826,7 +825,7 @@ AFTER.schoolForm = function () {
   ['s_name', 's_phone'].forEach(function (id) { var e = $('#' + id); if (e) { e.addEventListener('input', later); e.addEventListener('change', checkSchoolDup); } });
 };
 
-/* ================= pickers ================= */
+ 
 function pickerInput(id, ph) { return '<input class="in" id="' + id + '" placeholder="' + h(ph) + '" autocomplete="off"><ul class="hide" id="' + id + '_l"></ul>'; }
 function attachPicker(id, source, onPick) {
   var inp = document.getElementById(id), ul = document.getElementById(id + '_l');
@@ -857,7 +856,7 @@ function bookSource(q) {
     .map(function (b) { return { id: b.id, label: b.title, sub: [b.publisher, b.series, b.level ? 'مستوى ' + b.level : '', b.component].filter(Boolean).join(' · ') }; });
 }
 
-/* ================= contacts ================= */
+ 
 function viewContacts() {
   var f = S.f, arch = S.me.role === 'admin' && f.carch, list = S.d.contacts.filter(function (c) { return (arch || !c.archived) && match(f.cq || '', [c.name, c.school, c.mobile, c.mobile2, c.role, c.email]); })
     .sort(function (a, b) { return (a.school || 'ي').localeCompare(b.school || 'ي', 'ar') || a.name.localeCompare(b.name, 'ar'); });
@@ -910,7 +909,7 @@ function saveContact(id, confirmDup) {
     }).catch(function (e) { busy(b, false); $('#cerr').innerHTML = '<div class="note bad">' + h(e.message) + '</div>'; });
 }
 
-/* ================= visits ================= */
+ 
 function viewVisitForm() {
   var sid = S.p.school || '', s = sid ? X.school[sid] : null;
   return pageTop('تسجيل زيارة / تواصل', s ? h(s.name) : 'زيارة أو مكالمة أو رسالة مع مدرسة') + '<div class="card pad" style="max-width:820px"><div id="verr"></div>' +
@@ -924,15 +923,15 @@ function viewVisitForm() {
     '<div class="f"><label class="l" for="v_notes">التقرير / الملاحظات</label><textarea class="in" id="v_notes" rows="5" placeholder="تفاصيل الزيارة، المنافسين، احتياجات المدرسة…"></textarea></div>' +
     '<div class="f"><label class="l" for="v_files">مرفقات (تقرير PDF أو Word أو صور)</label><input class="in" id="v_files" type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,image/*"><div class="hint">الصور بتتصغر تلقائيًا قبل الرفع. الحد الأقصى 5 ميجابايت للملف.</div></div>' +
     '<div class="grid g3" style="gap:8px"><div class="f"><label class="l" for="v_status">حالة المدرسة بعد التواصل</label><select class="in" id="v_status">' + opts(S.d.statuses.map(function (x) { return [x, stAr(x)]; }), '', 'بدون تغيير' + (s && s.status ? ' (' + stAr(s.status) + ')' : '')) + '</select></div>' +
-    '<div class="f"><label class="l" for="v_next">موعد التواصل القادم</label><input class="in" type="date" id="v_next" min="' + today() + '"><div class="row xs" style="margin-top:4px">' + [3, 7, 14, 30].map(function (n) { return '<button type="button" class="btn s" onclick="$(\'#v_next\').value=addDays(today(),' + n + ');$(\'#v_next\').dataset.touched=1;visitHolLive()">بعد ' + n + ' يوم</button>'; }).join('') + '</div></div>' +
+    '<div class="f"><label class="l" for="v_next">موعد التواصل القادم</label><input class="in" type="date" id="v_next" min="' + today() + '"><div class="row xs" style="margin-top:4px">' + [3, 7, 14, 30].map(function (n) { return '<button type="button" class="btn s" onclick="$(\'#v_next\').value=addDays(today(),' + n + ');$(\'#v_next\').dataset.touched=1;visitHolLive()">بعد ' + n + ' يوم</button>'; }).join('') + '</div><button type="button" class="btn s" id="v_sugg" style="display:none;margin-top:4px" onclick="useSuggestion()"></button></div>' +
     '<div class="f"><label class="l" for="v_fu">المطلوب في المتابعة</label><input class="in" id="v_fu" placeholder="مثال: الاتصال بعد إرسال العينة"></div></div>' +
     '<div class="row small" style="gap:14px;margin-bottom:10px"><span class="muted xs">علامات على المدرسة (مش بتغيّر الحالة):</span><label class="row" style="gap:4px"><input type="checkbox" id="v_fsample"> سبنا عينة</label><label class="row" style="gap:4px"><input type="checkbox" id="v_foffer"> اتقدم لها عرض</label><span class="xs muted">«اتزارت» بتتحط لوحدها مع أي زيارة.</span></div>' +
     '<div id="v_hol" data-hol></div><div class="row"><button class="btn p" id="v_save" onclick="saveVisit()">حفظ</button><button class="btn" onclick="goBack()">إلغاء</button><span id="v_prog" class="small muted"></span></div></div>';
 }
 AFTER.visitNew = function () {
-  attachPicker('v_school', schoolSource, function (it) { visitPeople(it.id); prefillVisitBooks(it.id); $('#v_kind').innerHTML = kindNoteHtml(it.id); visitHolLive(); });
+  attachPicker('v_school', schoolSource, function (it) { visitPeople(it.id); prefillVisitBooks(it.id); $('#v_kind').innerHTML = kindNoteHtml(it.id); visitHolLive(); suggestNextDate(); });
   addVisitBook();
-  var sid = S.p.school; if (sid && X.school[sid]) { var i = $('#v_school'); i.value = X.school[sid].name; i.dataset.id = sid; visitPeople(sid); prefillVisitBooks(sid); $('#v_kind').innerHTML = kindNoteHtml(sid); }
+  var sid = S.p.school; if (sid && X.school[sid]) { var i = $('#v_school'); i.value = X.school[sid].name; i.dataset.id = sid; visitPeople(sid); prefillVisitBooks(sid); $('#v_kind').innerHTML = kindNoteHtml(sid); suggestNextDate(); }
   var nx = $('#v_next'), fu = $('#v_fu'), mark = function () { this.dataset.touched = 1; };
   nx.addEventListener('input', mark); nx.addEventListener('change', mark); fu.addEventListener('input', mark);
   $('#v_date').addEventListener('change', suggestNextDate);
@@ -942,12 +941,51 @@ AFTER.visitNew = function () {
   $('#v_books').addEventListener('click', function () { setTimeout(suggestFollowupTitle, 0); });
   suggestNextDate();
 };
-/* Suggestion after each visit: next contact one week after the visit date (never before today), and a follow-up task from the visit's result.
-   Both stay suggestions: once the user types in, picks or clears a field, it is left alone. */
+
+
+ 
+function nextGapDays(sid, visitISO) {
+  var s = sid ? X.school[sid] : null;
+  if (s && (s.status === 'Lost' || s.status === 'Inactive')) return 0;
+  var m = +String(visitISO).slice(5, 7);
+  if (m >= 3 && m <= 6) return 21;
+  if (m >= 7 && m <= 8) return 7;
+  var hot = !!(s && (s.status === 'Active Customer' || s.status === 'Sampling' || s.status === 'Negotiating' || s.flag_sample));
+  return hot ? 30 : 45;
+}
+function decTail(iso) { return String(iso).slice(5, 7) === '12' && +String(iso).slice(8, 10) >= 18; }
+function toWorkday(iso, sid) {
+  var d = iso, guard = 0;
+  while (guard++ < 90) {
+    var wd = new Date(d + 'T12:00:00').getDay();
+    if (wd === 5 || wd === 6 || decTail(d) || (sid && X.school[sid] && vacationOn(X.school[sid], d))) { d = addDays(d, 1); continue; }
+    return d;
+  }
+  return d;
+}
+function nextContactSuggestion(sid, visitISO) {
+  if (!visitISO) return '';
+  var gap = sid ? nextGapDays(sid, visitISO) : 7;
+  if (!gap) return '';
+  var d = addDays(visitISO, gap);
+  if (d < today()) d = today();
+  return toWorkday(d, sid);
+}
 function suggestNextDate() {
-  var nx = $('#v_next'), d = val('v_date');
-  if (nx && !nx.dataset.touched && d) { var n = addDays(d, 7); nx.value = n < today() ? today() : n; }
+  var nx = $('#v_next'), d = val('v_date'), si = ($('#v_school') || {}).dataset;
+  var sid = si && si.id;
+  var sug = nextContactSuggestion(sid, d);
+  var btn = $('#v_sugg');
+  if (btn) {
+    if (sug) { btn.style.display = ''; btn.dataset.iso = sug; btn.textContent = 'اقتراح: ' + fd(sug) + ' (اضغط للاستخدام)'; }
+    else { btn.style.display = 'none'; btn.dataset.iso = ''; }
+  }
+  if (nx && !nx.dataset.touched) nx.value = sug || '';
   suggestFollowupTitle(); visitHolLive();
+}
+function useSuggestion() {
+  var b = $('#v_sugg'), nx = $('#v_next');
+  if (b && b.dataset.iso && nx) { nx.value = b.dataset.iso; nx.dataset.touched = 1; visitHolLive(); }
 }
 function suggestFollowupTitle() {
   var fu = $('#v_fu'); if (!fu || fu.dataset.touched) return;
@@ -975,8 +1013,8 @@ function addVisitBook(pre) {
   if (pre) { var bi = $('#vb_' + n); bi.value = pre.title; if (pre.book_id) bi.dataset.id = pre.book_id; wrap.dataset.auto = '1'; }
   return wrap;
 }
-/* v2.2: picking the school fills «الكتب المعروضة» with its books «مستخدم حاليًا». Take off (✕) or change what was not offered this time.
-   Rows the user added stay; the empty search row stays for a book from the catalogue. */
+
+
 function schoolCurrentBooks(sid) {
   var seen = {};
   return S.d.schoolBooks.filter(function (r) { return r.school_id === sid && !r.archived && r.relation === 'مستخدم حاليًا' && (r.book_id || r.title); })
@@ -1015,7 +1053,7 @@ function saveVisit() {
     }).catch(function (e) { busy(b, false); err.innerHTML = '<div class="note bad">' + h(e.message) + '</div>'; window.scrollTo(0, 0); });
 }
 var MAX_FILE = 5 * 1024 * 1024;
-/** Every photo is re-encoded (max 1800px, JPEG 82%) before upload; the smaller of the two versions is sent. */
+ 
 function shrinkImage(f) {
   return new Promise(function (res) {
     if (!/^image\/(jpeg|png|webp)$/i.test(f.type)) return res(f);
@@ -1087,7 +1125,7 @@ function exportVisits() {
       .map(function (v) { return [v.date, v.channel, v.school, v.people, v.purpose, v.books, v.outcome, v.notes, v.status_after, v.next_date, v.files, v.created_by]; }));
 }
 
-/* ================= follow-ups ================= */
+ 
 function viewFollowups() {
   var t = today(), tab = S.f.fuTab || 'today', all = S.d.followups.filter(function (f) { return !f.archived; });
   var open = all.filter(function (f) { return f.state === 'مفتوحة'; });
@@ -1138,18 +1176,18 @@ function saveFollowup() {
     .catch(function (e) { busy(b, false); $('#fuerr').innerHTML = '<div class="note bad">' + h(e.message) + '</div>'; });
 }
 
-/* ================= settings (Admin): school holidays and seasons ================= */
+ 
 function viewSettings() {
-  if (S.me.role !== 'admin') return pageTop('الإعدادات') + '<div class="empty">الصفحة دي للـ Admin بس</div>';
+  if (S.me.role !== 'admin') return pageTop('الإعدادات', 'استيراد وتصدير Excel') + viewExcel();
   var t = today(), vac = settingsOf('أجازة').sort(function (a, b) { return a.from.localeCompare(b.from); }), sea = settingsOf('موسم').sort(function (a, b) { return (+a.from) - (+b.from); });
   var noKind = S.d.schools.filter(function (s) { return !s.archived && s.org_type !== 'موزع' && !s.kind; }).length;
-  return pageTop('الإعدادات', 'أجازات المدارس والمواسم') +
+  return pageTop('الإعدادات', 'أجازات المدارس والمواسم، واستيراد وتصدير Excel') +
     '<div class="card sec"><h2>أجازات المدارس<button class="btn s act" onclick="settingModal(\'أجازة\')">+ أجازة</button></h2><div class="list">' +
     (vac.map(function (v) { var now = t >= v.from && t <= v.to; return '<div class="row"><span><b>' + h(v.name) + '</b>' + (now ? ' <span class="chip flag">شغالة النهارده</span>' : '') + '<div class="xs muted">من ' + fd(v.from) + ' لـ ' + fd(v.to) + ' · للمدارس: ' + h(vacKinds(v).join('، ')) + '</div></span><span class="row" style="margin-inline-start:auto"><button class="btn s" onclick="settingModal(\'أجازة\',\'' + v.id + '\')">تعديل</button><button class="btn g s d" onclick="archive(\'Settings\',\'' + v.id + '\')">أرشفة</button></span></div>'; }).join('') || '<div class="empty">مفيش أجازات متسجلة</div>') +
     '</div><div class="pad xs muted">لما تسجل زيارة أو متابعة بتاريخ جوه أجازة نوع المدرسة، البرنامج بينبهك قبل الحفظ وتقدر تكمل. ' + (noKind ? noKind + ' مدرسة نوعها مش محدد، فمفيش تنبيه ليها. <a href="#" onclick="S.f={tab:\'all\',kind:\'-\'};go(\'schools\');return false">اعرضهم</a>' : '') + '</div></div>' +
     '<div class="card sec"><h2>المواسم<button class="btn s act" onclick="settingModal(\'موسم\')">+ موسم</button></h2><div class="list">' +
     (sea.map(function (x) { var now = seasonOf(t) && seasonOf(t).id === x.id; return '<div class="row"><span><b>' + h(x.name) + '</b>' + (now ? ' <span class="chip st-Active">الموسم الحالي</span>' : '') + '<div class="xs muted">' + monthsText(x) + '</div><div class="small">' + h(x.advice) + '</div></span><span class="row" style="margin-inline-start:auto"><button class="btn s" onclick="settingModal(\'موسم\',\'' + x.id + '\')">تعديل</button><button class="btn g s d" onclick="archive(\'Settings\',\'' + x.id + '\')">أرشفة</button></span></div>'; }).join('') || '<div class="empty">مفيش مواسم متسجلة</div>') +
-    '</div><div class="pad xs muted">الموسم بيظهر في لوحة التحكم بس. مش بيغيّر أي متابعة أو زيارة.</div></div>';
+    '</div><div class="pad xs muted">الموسم بيظهر في لوحة التحكم بس. مش بيغيّر أي متابعة أو زيارة.</div></div>' + viewExcel();
 }
 function settingModal(type, id) {
   var x = id ? S.d.settings.filter(function (r) { return r.id === id; })[0] : { type: type, kinds: '' }, vac = type === 'أجازة';
@@ -1172,7 +1210,7 @@ function saveSetting(type, id) {
     .catch(function (e) { busy(b, false); $('#sterr').innerHTML = '<div class="note bad">' + h(e.message) + '</div>'; });
 }
 
-/* ================= samples ================= */
+ 
 function sampleOrder(a, b) { return ((b.date || '0000') + b.created_at).localeCompare((a.date || '0000') + a.created_at); }
 function sampleRow(x, withSchool) {
   var c = x.contact_id ? S.d.contacts.filter(function (k) { return k.id === x.contact_id; })[0] : null;
@@ -1186,9 +1224,8 @@ function sampleRow(x, withSchool) {
     (x.notes ? '<div class="small" style="white-space:pre-wrap">' + h(x.notes) + '</div>' : '') + '<div class="xs muted">سجلها ' + h(x.created_by) + '</div></div>';
 }
 function viewSamples() {
-  var all = S.d.samples.filter(function (x) { return !x.archived; }).sort(sampleOrder), need = all.filter(function (x) { return x.needs_confirm; });
+  var all = S.d.samples.filter(function (x) { return !x.archived; }).sort(sampleOrder);
   return pageTop('العينات', all.length + ' عينة') +
-    '<div class="card sec"><h2>محتاجة تأكيد <span class="chip">' + need.length + '</span><span class="xs muted">مشرف أو كتاب أو مدرسة مش موجودين في البرنامج، أو تاريخ مش محدد</span></h2><div class="list">' + (need.map(function (x) { return sampleRow(x, true); }).join('') || '<div class="empty">مفيش عينات محتاجة تأكيد</div>') + '</div></div>' +
     '<div class="card sec"><h2>كل العينات <span class="chip">' + all.length + '</span></h2><div class="list">' + (all.map(function (x) { return sampleRow(x, true); }).join('') || '<div class="empty">لم تُسجل عينات بعد</div>') + '</div></div>';
 }
 function sampleModal(schoolId) {
@@ -1235,11 +1272,11 @@ function saveSample(schoolId) {
     if (r.school_book) { S.d.schoolBooks.push(r.school_book); delete r.school_book; }
     if (r.school_rec) { upsert(S.d.schools, r.school_rec); delete r.school_rec; }
     S.d.samples.push(r); index(); closeModal();
-    toast(r.needs_confirm ? 'اتسجلت العينة، وهي في قايمة «محتاجة تأكيد»' : 'اتسجلت العينة'); render();
+    toast(r.needs_confirm ? 'اتسجلت العينة، وعليها علامة «محتاجة تأكيد»' : 'اتسجلت العينة'); render();
   }).catch(function (e) { busy(b, false); err.innerHTML = '<div class="note bad">' + h(e.message) + '</div>'; });
 }
 
-/* ================= catalog ================= */
+ 
 function viewCatalog() {
   var q = S.f.bq || '', books = S.d.books.filter(function (b) { return !b.archived && match(q, [b.title, b.series, b.publisher, b.isbn, b.old_names, b.level]); });
   var pubs = {};
@@ -1278,7 +1315,7 @@ function saveBook(id) {
   call('saveBook', p).then(function (r) { upsert(S.d.books, r); index(); closeModal(); toast('تم الحفظ'); render(); }).catch(function (e) { busy(b, false); $('#bkerr').innerHTML = '<div class="note bad">' + h(e.message) + '</div>'; });
 }
 
-/* ================= Excel ================= */
+ 
 function exportXlsx(title, header, rows) {
   var name = 'RedseaConnect_' + title + '_' + today() + '.xlsx';
   try {
@@ -1302,7 +1339,7 @@ var IMPORT = {
 function viewExcel() {
   var admin = S.me.role === 'admin';
   var exp = [['المدارس', 'S.f={};exportSchools()'], ['جهات الاتصال', 'S.f.cq=\'\';exportContacts()'], ['الزيارات والتقارير', 'S.f.vq=S.f.vch=S.f.vfrom=S.f.vto=\'\';exportVisits()'], ['المتابعات', 'exportFollowups()'], ['كتب المدارس', 'exportSchoolBooks()'], ['الكتالوج', 'exportCatalog()']];
-  return pageTop('استيراد وتصدير Excel') + '<div class="grid g2"><div class="card sec"><h2>تصدير</h2><div class="pad row">' + exp.map(function (e) { return '<button class="btn" onclick="' + e[1] + '">' + e[0] + '</button>'; }).join('') + '<p class="hint" style="width:100%">كل ملف بيتصدر بالبيانات الحالية كاملة. من صفحة المدارس تقدر تصدّر نتيجة الفلاتر بس.</p></div></div>' +
+  return '<h2 id="excelSec" style="margin:22px 0 10px;font-size:17px">استيراد وتصدير Excel</h2><div class="grid g2"><div class="card sec"><h2>تصدير</h2><div class="pad row">' + exp.map(function (e) { return '<button class="btn" onclick="' + e[1] + '">' + e[0] + '</button>'; }).join('') + '<p class="hint" style="width:100%">كل ملف بيتصدر بالبيانات الحالية كاملة. من صفحة المدارس تقدر تصدّر نتيجة الفلاتر بس.</p></div></div>' +
     '<div class="card sec"><h2>استيراد</h2><div class="pad">' + (admin ? '<div class="f"><label class="l" for="imKind">نوع البيانات</label><select class="in" id="imKind">' + opts([['schools', 'مدارس'], ['contacts', 'جهات اتصال']], S.f.imKind || 'schools') + '</select></div>' +
       '<div class="f"><label class="l" for="imFile">ملف Excel</label><input class="in" type="file" id="imFile" accept=".xlsx,.xls,.csv"><div class="hint">الصف الأول يكون عناوين الأعمدة (مثل: الاسم، المحافظة، المنطقة، الهاتف). <a href="#" onclick="importTemplate();return false">تحميل نموذج جاهز</a></div></div>' +
       '<button class="btn p" id="imPrev" onclick="importPreview()">معاينة قبل الحفظ</button><div class="hint" style="margin-top:8px">الاستيراد بيضيف الصفوف الجديدة بس. أي صف مكرر أو فيه خطأ بيتعرض عليك وما بيتحفظش، ومفيش أي بيانات موجودة بتتغير.</div>' : '<p class="muted small">الاستيراد متاح للـ Admin فقط.</p>') + '</div></div></div><div id="imOut"></div>';
@@ -1354,7 +1391,7 @@ function importCommit() {
   }).catch(function (e) { fail(e, b); });
 }
 
-/* ================= review & admin ================= */
+ 
 function viewReview() {
   if (S.me.role !== 'admin') return pageTop('مراجعة البيانات') + '<div class="empty">متاح للـ Admin فقط</div>';
   var st = S.f.rvState || 'مفتوح', kinds = {};
@@ -1385,15 +1422,11 @@ function viewUsers() {
     '<div class="grid g2"><div class="card sec"><h2>المستخدمون</h2><div class="list" id="ulist"><div class="empty">جارٍ التحميل…</div></div></div>' +
     '<div class="card sec"><h2>إضافة مستخدم</h2><div class="pad"><div id="uerr"></div><div class="f"><label class="l" for="u_name">الاسم</label><input class="in" id="u_name"></div><div class="f"><label class="l" for="u_email">البريد (يُستخدم لتسجيل الدخول)</label><input class="in" dir="ltr" type="email" id="u_email"></div>' +
     '<div class="f"><label class="l" for="u_role">الدور</label><select class="in" id="u_role">' + opts([['assistant', 'Office Assistant'], ['admin', 'Admin']], 'assistant') + '</select></div><button class="btn p" id="u_save" onclick="addUser()">إنشاء (بكلمة مرور مؤقتة)</button></div></div></div>' +
-    '<div class="card sec"><h2>سجل التعديلات (آخر 400)<span class="act xs muted">كل إضافة وتعديل باسم من قام به</span></h2><div class="scroll"><table class="t"><thead><tr><th>الوقت</th><th>المستخدم</th><th>الإجراء</th><th>التفاصيل</th></tr></thead><tbody id="logrows"><tr><td colspan="4" class="empty">جارٍ التحميل…</td></tr></tbody></table></div></div>' +
     '<div class="card pad sec small"><b>النسخ الاحتياطي:</b> كل يوم جمعة بتتعمل نسخة كاملة من ملف البيانات تلقائيًا في فولدر «النسخ الاحتياطية» (بيتحفظ آخر 12 نسخة). وكمان Google Sheets بيحتفظ بكل التعديلات في «سجل النسخ» (File ← Version history).</div>';
 }
 AFTER.users = function () {
   call('users').then(function (us) {
     $('#ulist').innerHTML = us.map(function (u) { return '<div class="row"><div><b>' + h(u.name) + '</b> <span class="chip">' + (u.role === 'admin' ? 'Admin' : 'Office Assistant') + '</span>' + (u.active !== 'نعم' ? ' <span class="chip st-Lost">موقوف</span>' : '') + '<div class="xs muted ltr">' + h(u.email) + '</div><div class="xs muted">آخر دخول: ' + (u.last_login || 'لم يدخل بعد') + '</div></div><span style="margin-inline-start:auto" class="row"><button class="btn s" onclick="resetPw(\'' + u.id + '\',\'' + h(u.name) + '\')">كلمة مرور جديدة</button>' + (u.id !== S.me.id ? '<button class="btn s g" onclick="toggleUser(\'' + u.id + '\')">' + (u.active === 'نعم' ? 'إيقاف' : 'تفعيل') + '</button>' : '') + '</span></div>'; }).join('');
-  }).catch(fail);
-  call('log').then(function (rows) {
-    $('#logrows').innerHTML = rows.map(function (r) { return '<tr><td class="xs" style="white-space:nowrap">' + h(r.at) + '</td><td class="small">' + h(r.user) + '</td><td class="small">' + h(r.action) + '<div class="xs muted">' + h(r.table) + '</div></td><td class="xs">' + fmtLog(r.details) + '</td></tr>'; }).join('') || '<tr><td colspan="4" class="empty">لا يوجد</td></tr>';
   }).catch(fail);
 };
 var FIELD_AR = { status: 'الحالة', needs_review: 'تحتاج مراجعة', review_note: 'سبب المراجعة', archived: 'مؤرشف', name: 'الاسم', code: 'الكود', org_type: 'النوع',
@@ -1401,11 +1434,11 @@ var FIELD_AR = { status: 'الحالة', needs_review: 'تحتاج مراجعة'
   distributor_id: 'الموزع', distributor: 'الموزع', supply: 'التوريد', notes: 'ملاحظات', school: 'المدرسة', school_id: 'المدرسة', role: 'الوظيفة / الدور', mobile: 'الموبايل', mobile2: 'موبايل آخر',
   whatsapp: 'واتساب', relation: 'العلاقة بالكتاب', year: 'العام الدراسي', stage: 'المرحلة', outcome: 'النتيجة', state: 'الحالة', due: 'الموعد', title: 'العنوان / المطلوب',
   contact: 'الشخص', decision: 'القرار', active: 'نشط', must_change: 'كلمة مرور مؤقتة', followup: 'متابعة', series: 'السلسلة', publisher: 'الناشر', isbn: 'ISBN', level: 'المستوى', from: 'من', to: 'إلى', kinds: 'أنواع المدارس', advice: 'المطلوب في الموسم', type: 'النوع' };
-/** «سجل التعديلات»: shows {field, from, to} changes as «الحالة: من … إلى …». */
+ 
 function fmtLog(t) {
   if (!t) return '';
   var d; try { d = JSON.parse(t); } catch (e) { return '<span class="muted">' + h(String(t).slice(0, 300)) + '</span>'; }
-  if (!d || typeof d !== 'object' || !Object.keys(d).length) return ''; // rows written by v1 hold an empty {}
+  if (!d || typeof d !== 'object' || !Object.keys(d).length) return ''; 
   var list = d.changes || (d.field ? [d] : null);
   if (!list) return '<span class="muted">' + h(String(t).slice(0, 300)) + '</span>';
   return list.map(function (c) {
