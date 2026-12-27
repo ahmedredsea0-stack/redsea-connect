@@ -403,7 +403,7 @@ function viewLogin(state) {
   return '<div class="login"><div class="card"><img src="' + LOGO + '" alt=""><h2 style="text-align:center;margin:0 0 2px">Redsea Connect</h2><p class="muted small" style="text-align:center;margin:0 0 18px">' +
     (setup ? 'الإعداد الأول: إنشاء حساب الـ Admin' : 'تسجيل الدخول') + '</p><div id="lerr"></div>' +
     (setup ? '<div class="f"><label class="l" for="sc">رمز الإعداد</label><input class="in ltr" style="width:100%" id="sc" autocomplete="off"></div><div class="f"><label class="l" for="sn">الاسم</label><input class="in" id="sn" value="أحمد مجدي"></div>' : '') +
-    '<div class="f"><label class="l" for="le">البريد الإلكتروني</label><input class="in" style="direction:ltr" id="le" type="email" autocomplete="username" value="' + (setup ? 'ahmedmagdy@redseabookstores.com' : h(store('rs_email') || '')) + '"></div>' +
+    '<div class="f"><label class="l" for="le">البريد الإلكتروني</label><input class="in" style="direction:ltr" id="le" type="email" autocomplete="username" value="' + h(store('rs_email') || '') + '"></div>' +
     '<div class="f"><label class="l" for="lp">' + (setup ? 'كلمة مرور جديدة (8 أحرف على الأقل)' : 'كلمة المرور') + '</label><input class="in" style="direction:ltr" id="lp" type="password" autocomplete="' + (setup ? 'new-password' : 'current-password') + '"></div>' +
     '<button class="btn p" style="width:100%" id="lb" onclick="' + (setup ? 'doSetup()' : 'doLogin()') + '">' + (setup ? 'إنشاء الحساب والدخول' : 'دخول') + '</button>' +
     (setup ? '' : '<p style="text-align:center;margin:14px 0 0"><a href="#" class="small" onclick="showForgot();return false">نسيت كلمة المرور؟</a></p>') + '</div></div>';

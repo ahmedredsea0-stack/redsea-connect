@@ -116,13 +116,14 @@
   /** Answers one google.script.run.api(token, action, payload) call. Resolves with the JSON text api() returns. */
   function transport(token, action, payload) {
     payload = prepare(action, payload || {});
-    var pre = token ? R.kv.set('token', token) : Promise.resolve();
+    // signing out clears the device first, so it also works without internet
+    var pre = action === 'logout' ? R.kv.forget() : token ? R.kv.set('token', token) : Promise.resolve();
     if (action === 'data' && token) pre = pre.then(function () { return syncNow({ quiet: true }).catch(function () {}); });
     return pre.then(function () { return R.post(API, token, action, payload); }).then(function (res) {
       setOnline(true);
-      if (res.ok && res.data && (action === 'login' || action === 'setup' || action === 'resetWithLink')) return R.kv.set('me', res.data.user).then(function () { return R.kv.set('token', res.data.token); }).then(function () { return res; });
+      if (res.ok && res.data && (action === 'login' || action === 'setup' || action === 'resetWithLink')) return R.kv.forget(res.data.user.id).then(function () { return R.kv.set('me', res.data.user); }).then(function () { return R.kv.set('token', res.data.token); }).then(function () { return res; });
+      if (res.ok && action === 'data' && S().token !== token) return res; // signed out while loading: keep nothing
       if (res.ok && action === 'data') return R.kv.set('me', res.data.me).then(function () { return R.kv.set('data:' + res.data.me.id, res.data); }).then(function () { return R.kv.set('syncedAt', nowStr()); }).then(function () { return res; });
-      if (res.ok && action === 'logout') return R.kv.del('token').then(function () { return res; });
       if (res.expired) R.kv.del('token');
       return res;
     }).then(function (res) { return JSON.stringify(res); }, function (e) {

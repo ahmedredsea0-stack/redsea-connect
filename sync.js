@@ -36,7 +36,21 @@
   var kv = {
     get: function (k) { return tx('kv', 'readonly', function (s) { return s.get(k); }); },
     set: function (k, v) { return tx('kv', 'readwrite', function (s) { return s.put(v, k); }); },
-    del: function (k) { return tx('kv', 'readwrite', function (s) { return s.delete(k); }); }
+    del: function (k) { return tx('kv', 'readwrite', function (s) { return s.delete(k); }); },
+    /** Removes the copies of the school data kept on this device. keepUid: only the copies of other users.
+     *  Work still waiting in the outbox stays, and is sent when the user who saved it signs in again. */
+    forget: function (keepUid) {
+      return tx('kv', 'readwrite', function (s) {
+        var r = s.getAllKeys();
+        r.addEventListener('success', function () {
+          r.result.forEach(function (k) {
+            k = String(k);
+            var copy = k.indexOf('data:') === 0 && !(keepUid && k === 'data:' + keepUid);
+            if (copy || (!keepUid && (k === 'token' || k === 'me' || k === 'syncedAt'))) s.delete(k);
+          });
+        });
+      });
+    }
   };
   var outbox = {
     add: function (item) { item.created = item.created || new Date().toISOString(); item.state = 'pending'; item.tries = 0; return tx('outbox', 'readwrite', function (s) { return s.add(item); }); },
